@@ -290,6 +290,8 @@ function openProfile() {
       ne.avatar = selected.id;
       ie(te, ne);
       refreshProfileIcon();
+      Ut();
+      n("home-pages").querySelector(".home-page.is-current")?.scrollTo(0, 0);
       Qa("Perfil guardado");
     }
     name.required = true;
