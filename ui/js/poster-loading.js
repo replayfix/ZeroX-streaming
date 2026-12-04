@@ -11,11 +11,15 @@
       const image = entry.target;
       if (!entry.isIntersecting || !activeScope?.contains(image)) continue;
       intersection.unobserve(image);
-      if (!image.matches(pendingPoster)) continue;
-      image.decoding = "async";
-      image.src = image.dataset.posterSrc;
+      load(image);
     }
   }, { rootMargin: "240px 320px" });
+
+  function load(image) {
+    if (!image?.matches(pendingPoster)) return;
+    image.decoding = "async";
+    image.src = image.dataset.posterSrc;
+  }
 
   function visit(node, selector, callback) {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
@@ -37,6 +41,7 @@
   });
 
   window.ZeroXPosters = Object.freeze({
+    load,
     setScope(scope) {
       if (scope === activeScope) return;
       intersection.disconnect();

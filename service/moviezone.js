@@ -185,6 +185,9 @@ function extractSubtitles(js) {
 function resolveImageUrl(p) {
   if (!p || typeof p !== "string") return "";
   var s = p.trim();
+  if (!s) return "";
+  if (s.indexOf("//") === 0) return "https:" + s;
+  if (s.indexOf("/wp-content/uploads/") === 0) return new URL(s, UPLOADS_BASE).href;
   if (s.indexOf("http://") === 0 || s.indexOf("https://") === 0) return s;
   if (s.indexOf("/") === 0) return UPLOADS_BASE + s;
   return UPLOADS_BASE + "/" + s;
@@ -209,25 +212,28 @@ function toCatalogItem(post, catOverride, rowName, extraGenres) {
     if (ym) year = ym[1];
   }
 
-  var poster = "";
-  var backdrop = "";
-  if (Array.isArray(post.images) && post.images.length > 0) {
-    var img0 = post.images[0];
-    if (img0 && typeof img0 === "object") {
-      poster = resolveImageUrl(img0.poster);
-      backdrop = resolveImageUrl(img0.backdrop);
-    }
-  } else if (post.images && typeof post.images === "object") {
-    poster = resolveImageUrl(post.images.poster);
-    backdrop = resolveImageUrl(post.images.backdrop);
+  var imageSets = Array.isArray(post.images) ? post.images : [post.images];
+  var posters = [], backdrops = [];
+  for (var images of imageSets) {
+    if (!images || typeof images !== "object") continue;
+    var cover = resolveImageUrl(images.poster);
+    var background = resolveImageUrl(images.backdrop);
+    if (cover && !posters.includes(cover)) posters.push(cover);
+    if (background && !backdrops.includes(background)) backdrops.push(background);
   }
-  if (!poster && Array.isArray(post.galleries) && post.galleries.length > 0) {
-    var g0 = post.galleries[0];
-    if (typeof g0 === "string") {
-      var line = g0.trim().split("\n")[0];
-      if (line) poster = line.indexOf("http") === 0 ? line : "https://image.tmdb.org/t/p/w500" + line.trim();
+  var gallery = post.gallery || post.galleries;
+  if (Array.isArray(gallery)) {
+    for (var entry of gallery) {
+      if (typeof entry !== "string") continue;
+      var line = entry.trim().split("\n")[0].trim();
+      var photo = /^https?:\/\//i.test(line) || line.startsWith("//")
+        ? resolveImageUrl(line)
+        : /^\/[a-z0-9]{10,}\.(?:jpg|jpeg|png|webp)$/i.test(line) ? "https://image.tmdb.org/t/p/w500" + line : "";
+      if (photo && !backdrops.includes(photo)) backdrops.push(photo);
     }
   }
+  var poster = posters[0] || "";
+  var backdrop = backdrops[0] || "";
 
   var score = "—";
   if (post.rating) score = String(post.rating);
@@ -262,6 +268,7 @@ function toCatalogItem(post, catOverride, rowName, extraGenres) {
     actors: "",
     synopsis: String(post.overview || ""),
     poster: poster,
+    posterAlternatives: posters.slice(1).concat(backdrops),
     landscape: backdrop || poster,
     backdrop: backdrop || poster,
     type: type,
