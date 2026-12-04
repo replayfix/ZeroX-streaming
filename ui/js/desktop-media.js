@@ -184,7 +184,7 @@
       var alreadyTranscoded = /\/liveTs\?/i.test(url);
       var fallbackToLiveTranscode = function () {
         if (alreadyTranscoded) return false;
-        var svcBase = (window.ZeroX_API && window.ZeroX_API.devServiceUrl) || "http://127.0.0.1:8915";
+        var svcBase = (window.XUPERTV_API && window.XUPERTV_API.devServiceUrl) || "http://127.0.0.1:8915";
         var tcUrl = svcBase + "/liveTs?src=" + encodeURIComponent(url);
         load(video, tcUrl, { isHls: false, isLive: true, mime: "video/mp2t", onError: options.onError });
         return true;

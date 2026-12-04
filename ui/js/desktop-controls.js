@@ -1311,7 +1311,7 @@
     var appRoot = document.getElementById("app");
     if (!homeScreen || !appRoot || document.getElementById("desktop-catalog-fab")) return;
 
-    var svcBase = (window.ZeroX_API && window.ZeroX_API.devServiceUrl) || "http://127.0.0.1:8915";
+    var svcBase = (window.XUPERTV_API && window.XUPERTV_API.devServiceUrl) || "http://127.0.0.1:8915";
     var fab = document.createElement("button");
     fab.type = "button";
     fab.id = "desktop-catalog-fab";
@@ -1720,7 +1720,7 @@
   }
 
   function mountCustomSourcesManager() {
-    var svcBase = (window.ZeroX_API && window.ZeroX_API.devServiceUrl) || "http://127.0.0.1:8915";
+    var svcBase = (window.XUPERTV_API && window.XUPERTV_API.devServiceUrl) || "http://127.0.0.1:8915";
 
     function callSvc(method, payload) {
       var url = svcBase + "/" + method + (payload ? "?q=" + encodeURIComponent(JSON.stringify(payload)) : "");
