@@ -741,3 +741,25 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 .zerox-genre-footer { display: grid; justify-items: center; gap: 12px; padding: 28px 0 0; }
 .zerox-genre-footer .zerox-results-empty { margin: 0; }
 .zerox-genre-footer .zerox-results-empty:empty { display: none; }
+
+.zerox-release-details { margin-top: 24px; }
+.zerox-release-details .zerox-profile-button { display: inline-block; margin: 0 14px 10px 0; }
+.zerox-release-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
+.zerox-update-notice {
+  position: absolute;
+  z-index: 35;
+  top: 122px;
+  right: 40px;
+  width: min(660px, calc(100% - 80px));
+  max-height: 48vh;
+  overflow: auto;
+  padding: 24px;
+  color: var(--zx-ink);
+  background: #1d1826;
+  border: 1px solid var(--zx-lavender);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px #0008;
+}
+.zerox-update-notice h2 { margin: 0 0 12px; font-size: 24px; }
+.zerox-update-notice p { margin: 0 0 18px; font-size: 19px; }
+.zerox-update-actions { display: flex; flex-wrap: wrap; gap: 12px; }

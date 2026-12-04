@@ -24,3 +24,9 @@ ZeroX se desarrolló sobre [Super TV PC Edition v2.1.0](https://github.com/Jerem
 ## Administración local
 
 El perfil ofrece **Mi perfil**, **Sobre nosotros** y **Diagnóstico**. Para habilitar el acceso local a los ajustes avanzados en una instalación de Windows, coloca en `build/owner-sid.sha256` el hash SHA-256 hexadecimal del SID de la cuenta de Windows propietaria (el SID se obtiene con `whoami /user`). Guarda ese archivo en la instalación correspondiente. Git excluye esa configuración local. La comprobación identifica la cuenta de Windows que ejecuta la aplicación y controla la visibilidad del panel.
+
+## Instalador y actualizaciones de Windows
+
+En Windows x64, ejecuta `npm ci` y `npm run build:windows`. El instalador queda en `dist/ZeroX-Setup-<versión>-x64.exe` e inicia ZeroX al finalizar.
+
+Para publicar una actualización, incrementa la versión en `package.json` y `package-lock.json`, genera el instalador y adjúntalo en una versión estable de GitHub Releases con la etiqueta `v<versión>`. Usa la descripción de la versión para detallar las novedades que mostrará la aplicación. Publica la versión después de subir el instalador.

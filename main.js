@@ -256,7 +256,15 @@ else {
 
   app.whenReady().then(async () => {
     try {
-      const ffmpegPath = process.env.XUPER_FFMPEG_PATH || "";
+      const { checkRelease } = require("./zerox-releases");
+      ipcMain.handle("zerox:check-release", (event, force) => {
+        if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) {
+          throw new Error("No autorizado");
+        }
+        return checkRelease(app.getVersion(), force === true);
+      });
+      const ffmpegPath = process.env.XUPER_FFMPEG_PATH || require("ffmpeg-static") || "";
+      if (ffmpegPath) process.env.XUPER_FFMPEG_PATH = ffmpegPath;
       dlnaController = new (require("./desktop-dlna"))({ log, ffmpegPath });
       ipcMain.handle("xuper:dlna:discover", async event => {
         if (!mainWindow || event.sender !== mainWindow.webContents) throw new Error("No autorizado");

@@ -289,6 +289,78 @@ function showProfileDiagnostic(panel) {
   check();
 }
 
+function addReleaseLink(target, label, url) {
+  if (!url) return;
+  const link = a("a", "zerox-profile-button focusable", label);
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  link._activate = () => window.open(url, "_blank", "noopener");
+  target.appendChild(link);
+}
+
+function showReleasePanel(panel, createButton) {
+  const status = a("p");
+  status.setAttribute("role", "status");
+  const details = a("div", "zerox-release-details");
+  const check = createButton(panel, "Buscar actualizaciones", () => refresh(true));
+  panel.prepend(a("h1", null, "Actualizaciones"), status);
+  panel.appendChild(details);
+
+  async function refresh(force) {
+    check.disabled = true;
+    status.textContent = "Consultando GitHub…";
+    details.replaceChildren();
+    const result = await window.xuperDesktopInfo.checkRelease(force);
+    if (!check.isConnected) return;
+    check.disabled = false;
+    const messages = {
+      available: "Hay una actualización disponible",
+      current: "Tienes la versión más reciente",
+      unpublished: "Todavía no hay versiones publicadas en GitHub",
+      error: "No se pudo consultar GitHub. Inténtalo de nuevo."
+    };
+    status.textContent = messages[result.status] + " · Instalada: " + result.version;
+    if (!result.latest) return;
+    details.append(a("h2", null, "Novedades de ZeroX " + result.latest));
+    if (result.notes) details.append(a("p", "zerox-release-notes", result.notes));
+    addReleaseLink(details, "Ver versión en GitHub", result.url);
+    if (result.status === "available") addReleaseLink(details, "Descargar instalador", result.download);
+  }
+
+  refresh(false);
+}
+
+let startupReleaseChecked = false;
+
+async function checkForStartupRelease() {
+  if (startupReleaseChecked || !window.xuperDesktopInfo?.checkRelease) return;
+  startupReleaseChecked = true;
+  try {
+    const release = await window.xuperDesktopInfo.checkRelease();
+    if (release.status !== "available") return;
+    const notice = a("aside", "zerox-update-notice");
+    notice.setAttribute("role", "region");
+    notice.setAttribute("aria-label", "Actualización disponible");
+    const title = a("h2", null, "Hay una actualización disponible · ZeroX " + release.latest);
+    title.setAttribute("role", "status");
+    notice.append(title);
+    if (release.notes) notice.append(a("p", "zerox-release-notes", release.notes));
+    const actions = a("div", "zerox-update-actions");
+    addReleaseLink(actions, release.download ? "Descargar instalador" : "Ver versión en GitHub",
+      release.download || release.url);
+    const dismiss = a("button", "zerox-profile-button focusable", "Cerrar");
+    dismiss.type = "button";
+    dismiss._activate = () => notice.remove();
+    actions.append(dismiss);
+    notice.append(actions);
+    n("screen-home").append(notice);
+  } catch (error) {
+    console.warn("No se pudo comprobar la actualización de ZeroX", error);
+  }
+}
+
+
 function openProfile() {
   stopProfileDiagnostic();
   const area = n("zerox-profile-content");
@@ -312,6 +384,8 @@ function openProfile() {
     profileTab.setAttribute("aria-pressed", String(page === "profile"));
     aboutTab.setAttribute("aria-pressed", String(page === "about"));
     diagnosticTab.setAttribute("aria-pressed", String(page === "diagnostic"));
+    updatesTab.setAttribute("aria-pressed", String(page === "updates"));
+    if (page === "updates") { showReleasePanel(panel, createButton); return; }
     if (page === "diagnostic") { showProfileDiagnostic(panel); return; }
     if (page === "about") {
       panel.classList.add("zerox-profile-about");
@@ -401,6 +475,7 @@ function openProfile() {
   const profileTab = createButton(selector, "Mi perfil", () => showPage("profile"));
   const aboutTab = createButton(selector, "Sobre nosotros", () => showPage("about"));
   const diagnosticTab = createButton(selector, "Diagnóstico", () => showPage("diagnostic"));
+  const updatesTab = createButton(selector, "Actualizaciones", () => showPage("updates"));
   showPage("profile");
   qt("profile");
   kt(profileTab, true);
@@ -439,6 +514,7 @@ function buildZeroXNavigation() {
   }
 
   refreshProfileIcon();
+  checkForStartupRelease();
   profile._activate = openProfile;
   profile._onMove = direction => {
     if (direction === "right") { kt(menu.firstElementChild); return true; }
