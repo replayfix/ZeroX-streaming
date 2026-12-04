@@ -249,3 +249,52 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 @media (prefers-reduced-motion: reduce) {
   #screen-home .home-page.is-entering { animation: none; }
 }
+
+/* Mouse and page controls for horizontal catalog rows. */
+.catalog-rail.zerox-rail-draggable {
+  cursor: grab;
+  user-select: none;
+}
+.catalog-rail.zerox-rail-draggable .poster {
+  cursor: inherit;
+}
+.catalog-rail.zerox-rail-dragging,
+.catalog-rail.zerox-rail-dragging .poster {
+  cursor: grabbing !important;
+}
+.zerox-rail-controls {
+  position: absolute;
+  transform: translateX(-100%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 4;
+}
+.zerox-rail-controls[hidden] { display: none; }
+.zerox-rail-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 42px;
+  padding: 0;
+  border: 1px solid var(--zx-border);
+  border-radius: 8px;
+  color: var(--zx-ink);
+  background: var(--zx-panel);
+  font: inherit;
+  font-size: 32px;
+  line-height: 1;
+  cursor: pointer;
+}
+.zerox-rail-arrow:not(:disabled):hover {
+  background: var(--zx-raised);
+  border-color: var(--zx-focus);
+}
+.zerox-rail-arrow:focus-visible {
+  outline: 2px solid var(--zx-focus);
+  outline-offset: 2px;
+}
+.zerox-rail-arrow:disabled {
+  opacity: .42;
+  cursor: default;
+}
