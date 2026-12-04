@@ -51,7 +51,7 @@ function buildZeroXNavigation() {
   et = [];
 
   const sections = [
-    [0, "En vivo"], [1, "Inicio"], [2, "Películas"], [3, "Series"], [7, "Historial"]
+    [1, "Inicio"], [2, "Películas"], [3, "Series"], [0, "En vivo"], [7, "Historial"]
   ];
   for (const [index, label] of sections) {
     const button = a("button", "tab-item focusable");
@@ -94,7 +94,7 @@ function buildZeroXNavigation() {
     button._activate = kind === "search" ? sr : () => lr(button);
     button._onMove = direction => {
       if (direction === "left") {
-        kt(button.previousElementSibling || menu.lastElementChild);
+        kt(button.previousElementSibling || (kind === "search" ? profile : menu.lastElementChild));
         return true;
       }
       if (direction === "right") {
@@ -109,7 +109,8 @@ function buildZeroXNavigation() {
       }
       return direction === "up";
     };
-    ve.appendChild(button);
+    if (kind === "search") menu.prepend(button);
+    else ve.appendChild(button);
   }
 }
 function selectHomeNavigation(index) {
