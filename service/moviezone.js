@@ -1,3 +1,4 @@
+var catalogGenres = require("../catalog-genres");
 "use strict";
 var dnsx, https = require("https"), http = require("http"), url = require("url");
 try { dnsx = require("./dnsx"); } catch (e) { dnsx = null; }
@@ -239,6 +240,10 @@ function toCatalogItem(post, catOverride, rowName, extraGenres) {
   }
 
   var genres = Array.isArray(extraGenres) ? extraGenres.slice() : [];
+  for (var term of (Array.isArray(post.genres) ? post.genres : [])) {
+    var genreName = catalogGenres.byId(term)?.label;
+    if (genreName && !genres.includes(genreName)) genres.push(genreName);
+  }
   if (pt === "novels" && genres.indexOf("Telenovela") === -1) genres.push("Telenovela", "Novela");
   if (pt === "animes" && genres.indexOf("Anime") === -1) genres.push("Anime", "Animación");
 
@@ -647,11 +652,13 @@ function browse(opts, cb) {
   if (["ID", "views", "rating"].indexOf(orderBy) === -1) orderBy = "ID";
   var page = Math.max(1, parseInt(opts.page, 10) || 1);
   var perPage = Math.max(12, Math.min(60, parseInt(opts.perPage, 10) || 36));
-  var key = "browse:" + pt + ":" + orderBy + ":" + page + ":" + perPage;
+  var genre = catalogGenres.byId(opts.genreId);
+  var key = "browse:" + pt + ":" + orderBy + ":" + page + ":" + perPage + ":" + (genre?.id || "all");
   var cached = getCache(key);
   if (cached) return cb(null, cached);
 
   var ep = BASE_API + "/listing/movies?page=" + page + "&orderBy=" + orderBy + "&order=desc&postType=" + pt + "&postsPerPage=" + perPage;
+  if (genre) ep += "&filter=" + encodeURIComponent(JSON.stringify({ genres: [genre.id] }));
   fetchJson(ep, {}, function (err, data) {
     if (err) return cb(err);
     var posts = (data && data.data && Array.isArray(data.data.posts)) ? data.data.posts : [];

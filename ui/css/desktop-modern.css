@@ -714,3 +714,7 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 
 .zerox-profile-about p { margin: 0 0 20px; line-height: 1.48; }
 .zerox-profile-about strong { color: var(--zx-ink); }
+
+.zerox-genre-footer { display: grid; justify-items: center; gap: 12px; padding: 28px 0 0; }
+.zerox-genre-footer .zerox-results-empty { margin: 0; }
+.zerox-genre-footer .zerox-results-empty:empty { display: none; }
