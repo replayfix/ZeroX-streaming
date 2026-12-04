@@ -207,7 +207,10 @@ function refreshProfileIcon() {
   const button = n("zerox-profile");
   if (!button) return;
   const name = ne.name || "Perfil";
-  drawProfileAvatar(button, profileAvatar(ne.avatar));
+  const label = button.querySelector(".zerox-profile-label");
+  drawProfileAvatar(button.querySelector(".zerox-profile-avatar"), profileAvatar(ne.avatar));
+  label.textContent = ne.name || "";
+  label.hidden = !ne.name;
   button.title = name;
   button.setAttribute("aria-label", name);
 }
