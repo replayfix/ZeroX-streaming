@@ -180,12 +180,12 @@ var Wt=[function(e){ge=a("div","live-main"),(Sa=document.createElement("video"))
 page => renderCatalogRows(page, "serie", "Series", "Series más populares", "Más series", "No se encontraron series en el catálogo."),function(e){var t=Tn("infantil"),a=jt(t,10,{preferNewReleases:!1}),n=a.slice(0,6),r=!(!n[0]||!n[0]._portal);Cn(e,n,{titles:r,dots:r?3:2,shade:r,pool:a});var i=t.filter(function(e){for(var t=0;t<n.length;t++)if(n[t]&&n[t].id===e.id)return!1;return!0});i.length&&$n(e,i,860,{sectionTitle:"Infantil",popularTitle:"Contenido infantil popular",bentoItems:n,fallbackRow:"Más infantil"})},function(e){var t=Tn("anime"),a=jt(t,10,{preferNewReleases:!1}),n=a.slice(0,6),r=!(!n[0]||!n[0]._portal);Cn(e,n,{titles:r,dots:r?3:2,shade:r,pool:a});var i=t.filter(function(e){for(var t=0;t<n.length;t++)if(n[t]&&n[t].id===e.id)return!1;return!0});i.length&&$n(e,i,860,{sectionTitle:"Anime",popularTitle:"Anime más popular",bentoItems:n,fallbackRow:"Anime y animación"})},function(e){var t=Tn("novela");if(t.length){var n=jt(t,10),r=n.slice(0,6),o=!(!r[0]||!r[0]._portal);Cn(e,r,{titles:o,dots:o?3:2,shade:o,pool:n});var l=t.filter(function(e){for(var t=0;t<r.length;t++)if(r[t]&&r[t].id===e.id)return!1;return!0});l.length&&$n(e,l,860,{sectionTitle:"Novelas",popularTitle:"Novelas y Dramas más populares",bentoItems:r,fallbackRow:"Más telenovelas y dramas"})}else{var s=a("div","catalog-empty","No se encontraron novelas en el catálogo actual.");i(s,192,170,1500,80),e.appendChild(s)}},renderMyList],Xt={},Gt=null;function Jt(e){Gt&&(clearTimeout(Gt),Gt=null);selectHomeNavigation(e);Q[e]&&Q[e].action||(Gt=setTimeout(function(){Gt=null,Zt(e,!1)},260))}function Kt(e){!Xt[e]&&Ze[e]&&Wt[e]&&(Xt[e]=!0,Wt[e](Ze[e]))}function Qt(){Ye=!0,fe=n("home-pages"),ve=n("home-notify"),r(fe),Ze=[],Xt={};for(var e=0;e<Wt.length;e++){var t=a("div","home-page scrollable");0===e&&t.classList.add("is-current"),fe.appendChild(t),Ze.push(t)}Kt(Q[ee.tab]&&Q[ee.tab].page>=0?Q[ee.tab].page:0),buildZeroXNavigation()}
 
 const profileAvatars = [
-  { id: "star", label: "Estrella", icon: "✦", color: "#7351bd" },
-  { id: "moon", label: "Luna", icon: "☾", color: "#354f89" },
-  { id: "sun", label: "Sol", icon: "☀", color: "#95602f" },
-  { id: "leaf", label: "Hoja", icon: "❧", color: "#28765e" },
-  { id: "diamond", label: "Diamante", icon: "◆", color: "#9a416a" },
-  { id: "comet", label: "Cometa", icon: "✺", color: "#4b687b" }
+  { id: "star", label: "Órbita" },
+  { id: "moon", label: "Nimbo" },
+  { id: "sun", label: "Chispa" },
+  { id: "leaf", label: "Brote" },
+  { id: "diamond", label: "Prisma" },
+  { id: "comet", label: "Pulso" }
 ];
 
 function profileAvatar(id) {
@@ -193,8 +193,14 @@ function profileAvatar(id) {
 }
 
 function drawProfileAvatar(element, avatar) {
-  element.textContent = avatar.icon;
-  element.style.setProperty("--profile-avatar-color", avatar.color);
+  let image = element.querySelector(".zerox-avatar-image");
+  if (!image) {
+    image = a("img", "zerox-avatar-image");
+    image.alt = "";
+    image.draggable = false;
+    element.replaceChildren(image);
+  }
+  image.src = "images/avatars/" + avatar.id + ".svg";
 }
 
 function refreshProfileIcon() {
@@ -265,8 +271,8 @@ function openProfile() {
       for (const [id, button] of buttons) button.setAttribute("aria-pressed", String(id === avatar.id));
     }
     for (const avatar of profileAvatars) {
-      const button = createButton(choices, avatar.icon, () => select(avatar), "zerox-avatar-option");
-      button.style.setProperty("--profile-avatar-color", avatar.color);
+      const button = createButton(choices, "", () => select(avatar), "zerox-avatar-option");
+      drawProfileAvatar(button, avatar);
       button.title = avatar.label;
       button.setAttribute("aria-label", avatar.label);
       buttons.set(avatar.id, button);

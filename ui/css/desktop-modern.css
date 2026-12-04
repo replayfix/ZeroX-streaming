@@ -680,3 +680,8 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   outline-offset: 3px;
 }
 #app.zerox-public-profile #pc-btn-addons { display: none !important; }
+
+/* Illustrated ZeroX profile portraits */
+#zerox-profile, .zerox-avatar-preview, .zerox-avatar-option { overflow: hidden; padding: 0; }
+.zerox-avatar-option { width: 88px; height: 88px; }
+.zerox-avatar-image { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
