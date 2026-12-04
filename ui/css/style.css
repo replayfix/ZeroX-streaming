@@ -1558,18 +1558,18 @@ div, section, span { outline: none; }
 
 .search-hot { position: absolute; left: 600px; top: 0; width: 1320px; height: 1080px; }
 .search-hot.is-hidden { display: none; }
+.search-hot-header {
+  position: absolute; left: 59px; right: 62px; top: 74px;
+  display: flex; align-items: center; gap: 24px;
+}
 .search-hot-title {
-  position: absolute;
-  left: 59px; top: 83px;          /* title ink at y=86 (screen 120) */
-  height: 35px;
   font-size: 36px;                  /* 24sp */
   line-height: 35px;
   font-weight: bold;
   color: #ffffff;
 }
 .search-hot-refresh {
-  position: absolute;
-  left: 371px; top: 74px;           /* pill 161x47, screen 971..1131 x 108..155 */
+  flex-shrink: 0;
   width: 161px; height: 47px;
   border-radius: 23.5px;
   background: #313131;
@@ -1579,8 +1579,8 @@ div, section, span { outline: none; }
   color: #ffffff;
 }
 .search-hot-total {
-  position: absolute;
-  right: 62px; top: 82px;
+  margin-left: auto;
+  flex-shrink: 0;
   height: 32px;
   font-size: 29px;
   line-height: 32px;
