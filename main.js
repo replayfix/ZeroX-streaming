@@ -4,6 +4,11 @@ const path = require("node:path");
 const fs = require("node:fs");
 const http = require("node:http");
 
+const legacyProfile = path.join(app.getPath("appData"), "Super TV");
+if (!app.commandLine.hasSwitch("user-data-dir") && !fs.existsSync(app.getPath("userData")) && fs.existsSync(legacyProfile)) {
+  app.setPath("userData", legacyProfile);
+}
+
 const VALID_VIDEO_PROFILES = ["auto", "nvidia", "amd_intel", "opengl", "low_end"];
 const gpuProfilePath = path.join(app.getPath("userData"), "gpu-profile.json");
 function readVideoProfile() {
