@@ -6,3 +6,4 @@ out/
 .env.*
 service/seeds-fallback.json
 service/catalog-backup/
+build/owner-sid.sha256

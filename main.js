@@ -3,6 +3,27 @@ const { app, BrowserWindow, dialog, shell, ipcMain, screen } = require("electron
 const path = require("node:path");
 const fs = require("node:fs");
 const http = require("node:http");
+const { execFileSync } = require("node:child_process");
+const { createHash } = require("node:crypto");
+
+function isLocalOwner() {
+  if (process.platform !== "win32") return false;
+  try {
+    const ownerHash = fs.readFileSync(path.join(__dirname, "build", "owner-sid.sha256"), "utf8").trim();
+    if (!/^[a-f0-9]{64}$/.test(ownerHash)) return false;
+    const systemRoot = process.env.SystemRoot || "C:/Windows";
+    const output = execFileSync(path.join(systemRoot, "System32", "whoami.exe"), ["/user", "/fo", "csv", "/nh"], {
+      encoding: "utf8", windowsHide: true, timeout: 2500
+    });
+    const sid = output.match(/S-1-(?:[0-9]+-)*[0-9]+/)?.[0];
+    return !!sid && createHash("sha256").update(sid).digest("hex") === ownerHash;
+  } catch (_) {
+    return false;
+  }
+}
+
+const localOwner = isLocalOwner();
+ipcMain.on("zerox:local-owner", event => { event.returnValue = localOwner; });
 
 const legacyProfile = path.join(app.getPath("appData"), "Super TV");
 if (!app.commandLine.hasSwitch("user-data-dir") && !fs.existsSync(app.getPath("userData")) && fs.existsSync(legacyProfile)) {

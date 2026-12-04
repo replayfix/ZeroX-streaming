@@ -20,3 +20,7 @@ Las versiones del proyecto se pueden publicar en [ZeroX en GitHub](https://githu
 ## Créditos
 
 ZeroX se desarrolló sobre [Super TV PC Edition v2.1.0](https://github.com/Jeremy200045/XuperTV-webOS-Desktop/releases/tag/v2.1.0), de Jeremy200045, a partir del [port para webOS de CristiancoDEV](https://github.com/cristianco7/XUPER-HYDRA-PORT-WEBOS). Las dependencias conservan sus respectivas licencias.
+
+## Administración local
+
+La pantalla pública ofrece **Mi perfil** y **Sobre nosotros**. Para habilitar **Administración** en una instalación de Windows, coloca en `build/owner-sid.sha256` el hash SHA-256 hexadecimal del SID de la cuenta de Windows propietaria (el SID se obtiene con `whoami /user`). Guarda ese archivo en la instalación correspondiente. Git excluye esa configuración local. La comprobación identifica la cuenta de Windows que ejecuta la aplicación y controla la visibilidad del panel.

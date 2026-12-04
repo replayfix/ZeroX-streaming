@@ -2,6 +2,7 @@
   "use strict";
   window.__XUPER_DESKTOP__ = true;
   var appRoot = document.getElementById("app");
+  appRoot.classList.toggle("zerox-public-profile", !window.xuperDesktopInfo?.canManageSettings);
   function markPointerInput(event) {
     if (event.pointerType === "mouse" && !appRoot.classList.contains("zerox-pointer-input")) {
       appRoot.classList.add("zerox-pointer-input");

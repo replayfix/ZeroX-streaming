@@ -615,3 +615,68 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 #search-keyboard .kb-key.space {
   width: 130px;
 }
+
+/* Profile editor shares the ZeroX header with the catalog. */
+#screen-profile { background: var(--zx-bg); }
+#zerox-profile {
+  background: var(--profile-avatar-color, #7351bd);
+  color: #fff;
+  font: 600 30px "Segoe UI Symbol", "Segoe UI", sans-serif;
+}
+.zerox-profile-content {
+  position: absolute;
+  inset: 108px 0 0;
+  overflow-y: auto;
+  padding: 58px 48px;
+}
+.zerox-profile-tabs, .zerox-profile-actions, .zerox-avatar-choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+.zerox-profile-tabs { max-width: 830px; margin: 0 auto 24px; }
+.zerox-profile-panel {
+  max-width: 830px;
+  margin: 0 auto;
+  padding: 40px;
+  border: 1px solid var(--zx-border);
+  border-radius: 18px;
+  background: var(--zx-panel);
+}
+.zerox-profile-panel h1 { margin: 0 0 22px; font-size: 43px; }
+.zerox-profile-panel h2 { margin: 35px 0 14px; font-size: 25px; }
+.zerox-profile-panel p { color: #c4bbc9; font-size: 24px; }
+.zerox-profile-identity { display: flex; align-items: center; gap: 30px; }
+.zerox-avatar-preview, .zerox-avatar-option {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: var(--profile-avatar-color);
+  color: #fff;
+  font-family: "Segoe UI Symbol", "Segoe UI", sans-serif;
+  border-radius: 14px;
+}
+.zerox-avatar-preview { width: 128px; height: 128px; font-size: 78px; }
+.zerox-avatar-option { width: 80px; height: 76px; font-size: 43px; border: 2px solid transparent; cursor: pointer; }
+.zerox-profile-name { flex: 1; min-width: 0; }
+.zerox-profile-name label { display: block; margin-bottom: 9px; color: #c4bbc9; font-size: 22px; }
+.zerox-profile-name input {
+  width: 100%; padding: 12px 15px; border: 1px solid var(--zx-border); border-radius: 9px;
+  background: #100e16; color: var(--zx-ink); font: 24px "Segoe UI", sans-serif;
+}
+.zerox-profile-actions { margin-top: 34px; justify-content: flex-end; }
+.zerox-profile-button {
+  display: inline-block; padding: 11px 17px; border: 1px solid var(--zx-border); border-radius: 9px;
+  background: var(--zx-panel); color: var(--zx-ink); text-decoration: none;
+  font: 600 22px "Segoe UI", sans-serif; cursor: pointer;
+}
+.zerox-profile-button[aria-pressed="true"], .zerox-avatar-option[aria-pressed="true"] { border-color: var(--zx-focus); }
+.zerox-profile-button.zerox-profile-save { background: var(--zx-lavender); color: #170c21 !important; }
+#app.zerox-pointer-input #screen-profile :is(.zerox-profile-button,.zerox-avatar-option):hover,
+#app:not(.zerox-pointer-input) #screen-profile :is(.zerox-profile-button,.zerox-avatar-option):is(.is-focused,:focus-visible),
+#screen-profile .zerox-profile-name input:focus-visible {
+  outline: 2px solid var(--zx-focus);
+  outline-offset: 3px;
+}
+#app.zerox-public-profile #pc-btn-addons { display: none !important; }
