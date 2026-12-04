@@ -98,7 +98,7 @@ if (!Array.prototype.findIndex) {
   };
 }
 </script>
-  <link rel="stylesheet" href="css/desktop-modern.css">
+  <link rel="stylesheet" href="css/desktop-modern.css?v=zerox-5">
 </head>
 <body>
 <div id="app">
@@ -244,9 +244,17 @@ if (!Array.prototype.findIndex) {
       <button id="catalog-feedback-retry" class="catalog-feedback-retry focusable" type="button" aria-label="Reintentar carga del catálogo" style="display:none">Reintentar</button>
     </div>
     <header class="zerox-topbar">
-      <div class="zerox-brand"><img src="images/logo-mark.png" alt=""><span>ZeroX</span></div>
+      <button id="zerox-profile" class="zerox-profile focusable" type="button" aria-label="Perfil" title="Perfil">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <circle cx="16" cy="11" r="5"></circle>
+          <path d="M6 27c1-6 4.5-9 10-9s9 3 10 9"></path>
+        </svg>
+      </button>
       <nav id="home-tabs" class="home-tabs" aria-label="Navegación principal"></nav>
-      <div id="home-notify" class="home-notify"></div>
+      <div class="zerox-header-actions">
+        <div id="home-notify" class="home-notify"></div>
+        <div class="zerox-brand"><img src="images/logo-mark.png" alt="ZeroX"></div>
+      </div>
     </header>
   </section>
 
@@ -580,7 +588,7 @@ if (!Array.prototype.findIndex) {
 <script src="data/catalog.js"></script>
 <script src="js/poster-loading.js"></script>
 <script src="js/catalog-rails.js"></script>
-<script src="js/app.js?v=zerox-4"></script>
+<script src="js/app.js?v=zerox-5"></script>
 <script src="js/desktop-window.js"></script>
 </body>
 </html>

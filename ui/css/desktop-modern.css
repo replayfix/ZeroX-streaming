@@ -93,13 +93,6 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 #home-tabs .tab-item.is-focused .tab-title {
   color: var(--zx-ink);
 }
-#home-tabs .tab-item.is-focused {
-  box-shadow: inset 0 -3px var(--zx-focus) !important;
-}
-#home-notify {
-  top: 24px;
-  right: 40px;
-}
 #screen-home .home-pages {
   top: 124px;
   height: calc(100% - 124px);
@@ -297,4 +290,150 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 .zerox-rail-arrow:disabled {
   opacity: .42;
   cursor: default;
+}
+
+.zerox-topbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 28px;
+}
+.zerox-profile {
+  justify-self: start;
+  width: 58px;
+  height: 54px;
+  border-radius: 12px;
+  color: var(--zx-lavender);
+  background: #252031;
+}
+.zerox-topbar .zerox-icon-button,
+.zerox-topbar .zerox-profile {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.zerox-topbar .zerox-icon-button svg,
+.zerox-profile svg {
+  width: 31px;
+  height: 31px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.zerox-topbar .zerox-icon-button:hover,
+.zerox-topbar .zerox-profile:hover {
+  background: var(--zx-raised);
+}
+.zerox-topbar .focusable.is-focused,
+.zerox-topbar button:focus-visible {
+  outline: 2px solid var(--zx-focus);
+  outline-offset: 3px;
+}
+.zerox-topbar #home-tabs {
+  gap: 12px;
+}
+.zerox-topbar #home-tabs .tab-item {
+  padding-inline: 19px;
+}
+.zerox-topbar #home-tabs .tab-item .tab-title {
+  font-weight: 600;
+}
+.zerox-topbar .zerox-header-actions {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+.zerox-topbar #home-notify {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: auto;
+}
+.zerox-topbar .zerox-icon-button {
+  width: 53px;
+  height: 53px;
+  margin: 0;
+  border-radius: 10px;
+  color: var(--zx-ink);
+  background: transparent;
+}
+.zerox-topbar .zerox-brand img {
+  width: 52px;
+  height: 52px;
+}
+#screen-home .zerox-history-page {
+  padding: 21px 48px 70px;
+}
+.zerox-history-heading {
+  margin: 0 0 25px;
+  color: var(--zx-ink);
+  font-size: 40px;
+  line-height: 1.25;
+}
+.zerox-history-empty {
+  margin: 0;
+  color: #b9b7c1;
+  font-size: 25px;
+}
+.zerox-history-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 29px 22px;
+}
+.zerox-history-card {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--zx-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.zerox-history-card.is-focused,
+.zerox-history-card:focus-visible {
+  outline: 2px solid var(--zx-focus);
+  outline-offset: 5px;
+}
+.zerox-history-artwork {
+  position: relative;
+  display: block;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  border-radius: 9px;
+  background: var(--zx-panel);
+}
+.zerox-history-poster {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.zerox-history-artwork progress {
+  position: absolute;
+  inset: auto 0 0;
+  width: 100%;
+  height: 5px;
+  border: 0;
+  appearance: none;
+}
+.zerox-history-artwork progress::-webkit-progress-bar { background: var(--zx-raised); }
+.zerox-history-artwork progress::-webkit-progress-value { background: var(--zx-focus); }
+.zerox-history-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 22px;
+}
+#screen-home:has(.zerox-history-page.is-current) #desktop-catalog-fab,
+#screen-home:has(.zerox-history-page.is-current) #catalog-feedback {
+  display: none !important;
 }
