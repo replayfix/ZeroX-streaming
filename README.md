@@ -23,4 +23,4 @@ ZeroX se desarrolló sobre [Super TV PC Edition v2.1.0](https://github.com/Jerem
 
 ## Administración local
 
-La pantalla pública ofrece **Mi perfil** y **Sobre nosotros**. Para habilitar **Administración** en una instalación de Windows, coloca en `build/owner-sid.sha256` el hash SHA-256 hexadecimal del SID de la cuenta de Windows propietaria (el SID se obtiene con `whoami /user`). Guarda ese archivo en la instalación correspondiente. Git excluye esa configuración local. La comprobación identifica la cuenta de Windows que ejecuta la aplicación y controla la visibilidad del panel.
+El perfil ofrece **Mi perfil**, **Sobre nosotros** y **Diagnóstico**. Para habilitar el acceso local a los ajustes avanzados en una instalación de Windows, coloca en `build/owner-sid.sha256` el hash SHA-256 hexadecimal del SID de la cuenta de Windows propietaria (el SID se obtiene con `whoami /user`). Guarda ese archivo en la instalación correspondiente. Git excluye esa configuración local. La comprobación identifica la cuenta de Windows que ejecuta la aplicación y controla la visibilidad del panel.

@@ -685,3 +685,29 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 #zerox-profile, .zerox-avatar-preview, .zerox-avatar-option { overflow: hidden; padding: 0; }
 .zerox-avatar-option { width: 88px; height: 88px; }
 .zerox-avatar-image { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+.zerox-connection-status {
+  --zx-status: #d1b077;
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 21px 24px;
+  background: var(--zx-bg);
+  border: 1px solid var(--zx-border);
+  border-inline-start: 4px solid var(--zx-status);
+  border-radius: 11px;
+}
+.zerox-connection-status[data-state="ok"] { --zx-status: #72dda9; }
+.zerox-connection-status[data-state="warning"] { --zx-status: #f3c777; }
+.zerox-connection-status[data-state="error"] { --zx-status: #ff9198; }
+.zerox-connection-dot {
+  width: 12px;
+  height: 12px;
+  margin-top: 9px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+  background: var(--zx-status);
+}
+.zerox-connection-copy { display: grid; gap: 5px; }
+.zerox-connection-copy strong { color: var(--zx-status); font-size: 24px; }
+.zerox-connection-copy span { color: var(--zx-ink); font-size: 22px; }
