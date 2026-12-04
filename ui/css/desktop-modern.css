@@ -604,3 +604,14 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   white-space: nowrap;
 }
 .zerox-results-empty { color: #b9b7c1; font-size: 24px; }
+
+/* Space the search keys without changing the keyboard's footprint. */
+#search-keyboard .kb-key {
+  width: 61px;
+  height: 63px;
+  margin-right: 8px;
+  line-height: 63px;
+}
+#search-keyboard .kb-key.space {
+  width: 130px;
+}
