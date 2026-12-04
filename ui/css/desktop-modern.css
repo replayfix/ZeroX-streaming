@@ -450,3 +450,28 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 #screen-home:has(.zerox-history-page.is-current) #catalog-feedback {
   display: none !important;
 }
+
+.zerox-list-switch {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+.zerox-list-switch-button {
+  border: 1px solid var(--zx-border);
+  border-radius: 9px;
+  padding: 10px 16px;
+  color: var(--zx-ink);
+  background: var(--zx-panel);
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+.zerox-list-switch-button[aria-pressed="true"] {
+  border-color: var(--zx-focus);
+  background: var(--zx-raised);
+}
+#app.zerox-pointer-input .zerox-list-switch-button:hover,
+#app:not(.zerox-pointer-input) .zerox-list-switch-button:is(.is-focused, :focus-visible) {
+  outline: 2px solid var(--zx-focus);
+  outline-offset: 2px;
+}
