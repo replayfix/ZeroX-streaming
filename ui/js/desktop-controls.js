@@ -420,7 +420,7 @@
     controls.id = "dpb-native-controls";
     controls.className = "dpb-native-controls";
     controls.innerHTML =
-      '<button type="button" class="dpb-btn dpb-exit" id="dpb-exit" title="Volver (Esc)">← Salir</button>' +
+      '<button type="button" class="dpb-btn dpb-exit" id="dpb-exit" title="Volver (Esc)">← Atrás</button>' +
       '<button type="button" class="dpb-btn" id="dpb-back" title="Retroceder 10s (←)">↺ -10s</button>' +
       '<button type="button" class="dpb-btn dpb-play" id="dpb-play" title="Pausa / Reproducir (Espacio)">❚❚</button>' +
       '<button type="button" class="dpb-btn" id="dpb-fwd" title="Adelantar 10s (→)">+10s ↻</button>' +
@@ -443,6 +443,25 @@
       '<button type="button" class="dpb-btn dpb-mute" id="dpb-mute" title="Silenciar (M)">🔊</button>' +
       '<input type="range" class="dpb-vol" id="dpb-vol" min="0" max="100" value="100" aria-label="Volumen">';
     bottomRow.appendChild(controls);
+    var restartBtn = document.createElement("button");
+    restartBtn.type = "button";
+    restartBtn.className = "dpb-btn";
+    restartBtn.textContent = "↺ Reiniciar";
+    restartBtn.addEventListener("click", function () {
+      var duration = getEffectiveDuration();
+      if (duration > 0) scheduleDebouncedSeek(0, duration);
+    });
+    controls.insertBefore(restartBtn, controls.querySelector("#dpb-back"));
+
+    var settingsBtn = document.createElement("button");
+    settingsBtn.type = "button";
+    settingsBtn.className = "dpb-btn";
+    settingsBtn.textContent = "Audio y subtítulos";
+    settingsBtn.addEventListener("click", function () {
+      var config = document.getElementById("psv-btn-config");
+      if (config) config.click();
+    });
+    controls.insertBefore(settingsBtn, controls.querySelector("#dpb-subs"));
 
     if (topTools && !document.getElementById("dpb-live-exit")) {
       var liveExit = document.createElement("button");
@@ -591,7 +610,7 @@
       var m = /[?&]start=(\d+)/.exec(u);
       var st = m ? Math.max(0, parseInt(m[1], 10) || 0) : 0;
       var dur = getEffectiveDuration();
-      if (dur > 180 && st >= dur - 5) return 0;
+      if (dur > 0 && st >= dur - 5) return 0;
       return st;
     }
     var subOverlayEl = document.getElementById("player-subtitles");
@@ -637,17 +656,17 @@
       }
     }
     function getEffectiveDuration() {
-      if (isFinite(video.duration) && video.duration > 180 && video.duration < 86400) return video.duration;
-      if (liveBar && liveBar.classList.contains("is-active") && !isRelayVod()) return 0;
+      if (!screenPlayer.querySelector(".player-stage.is-vod") && !isRelayVod()) return 0;
+      if (isFinite(video.duration) && video.duration > 0 && video.duration < 86400) return video.duration;
       var parsed = parseClockSec(totTimeEl && totTimeEl.textContent);
-      return (parsed > 180 && parsed < 86400) ? parsed : 0;
+      return (parsed > 0 && parsed < 86400) ? parsed : 0;
     }
     function isSeekableVod() {
       if (isRelayVod()) return true;
       if (vodBar && vodBar.classList.contains("is-active")) return true;
       var titleEl = document.getElementById("vod-infobar-title");
       if (titleEl && titleEl.textContent && titleEl.textContent.trim() && !(liveBar && liveBar.classList.contains("is-active"))) return true;
-      return getEffectiveDuration() > 180;
+      return getEffectiveDuration() > 0;
     }
 
     function showBar() {
@@ -719,7 +738,7 @@
     }
     window.__xuperActualizarProgreso = actualizarProgreso;
     function scheduleDebouncedSeek(targetSec, dur, lastClientX) {
-      if (!isFinite(dur) || dur <= 180) return;
+      if (!isFinite(dur) || dur <= 0) return;
       var clamped = Math.max(0, Math.min(dur - 2, Math.round(targetSec)));
       pendingDebounceTarget = clamped;
       clearSubtitlesDuringSeek();
@@ -750,6 +769,7 @@
         liveOnlyEls[li].style.display = isLiveMode ? "" : "none";
       }
       playBtn.textContent = video.paused ? "▶" : "❚❚";
+      playBtn.setAttribute("aria-label", video.paused ? "Reproducir" : "Pausar");
       var volIcon = (video.muted || video.volume === 0) ? "🔇" : (video.volume < 0.5 ? "🔉" : "🔊");
       muteBtn.textContent = volIcon;
       if (liveMuteBtn) liveMuteBtn.textContent = volIcon;
@@ -758,7 +778,7 @@
       if (seekable) updateSubsButton();
 
       var dur = getEffectiveDuration();
-      if (seekable && !scrubbing && dur > 180) {
+      if (seekable && !scrubbing && dur > 0) {
         if (pendingDebounceTarget !== null) {
           actualizarProgreso(pendingDebounceTarget, dur);
         } else if (!video.seeking) {
@@ -790,7 +810,7 @@
     var seekWatchTimer = null;
     function commitSeekRatio(r, lastClientX) {
       var dur = getEffectiveDuration();
-      if (dur <= 180) return;
+      if (dur <= 0) return;
       clearSubtitlesDuringSeek();
       // In fMP4 relay (:8795/s/ or /fix?), reload the relay URL directly with ?start=<targetSec>!
       // Calling app.js's track._activate -> Ur() sets Fe.currentTime on an unbuffered fMP4 stream,
@@ -862,7 +882,7 @@
 
     track.addEventListener("mousedown", function (ev) {
       var dur = getEffectiveDuration();
-      if (dur <= 180) return;
+      if (dur <= 0) return;
       ev.preventDefault();
       ev.stopPropagation();
       scrubbing = true;
@@ -885,7 +905,7 @@
     window.addEventListener("mousemove", function (ev) {
       if (scrubbing) {
         var dur = getEffectiveDuration();
-        if (dur > 180) {
+        if (dur > 0) {
           pendingSeekRatio = ratioFromEvent(ev);
           previewSeekRatio(pendingSeekRatio, dur);
         }
@@ -899,7 +919,7 @@
           var r = pendingSeekRatio;
           pendingSeekRatio = null;
           var dur = getEffectiveDuration();
-          if (dur > 180) {
+          if (dur > 0) {
             scheduleDebouncedSeek(r * dur, dur, ev && ev.clientX);
           }
         }
@@ -908,7 +928,7 @@
     });
     track.addEventListener("mousemove", function (ev) {
       var dur = getEffectiveDuration();
-      if (dur <= 180) return;
+      if (dur <= 0) return;
       var r = ratioFromEvent(ev);
       hoverTimeEl.textContent = fmtTime(r * dur);
       hoverTimeEl.style.left = (r * 100).toFixed(2) + "%";
@@ -929,7 +949,7 @@
     backBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       var dur = getEffectiveDuration();
-      if (dur > 180) {
+      if (dur > 0) {
         var baseCur = pendingDebounceTarget !== null
           ? pendingDebounceTarget
           : (isRelayVod() ? (getRelayStartOffset() + Number(video.currentTime || 0)) : Number(video.currentTime || 0));
@@ -939,7 +959,7 @@
     fwdBtn.addEventListener("click", function (ev) {
       ev.stopPropagation();
       var dur = getEffectiveDuration();
-      if (dur > 180) {
+      if (dur > 0) {
         var baseCur = pendingDebounceTarget !== null
           ? pendingDebounceTarget
           : (isRelayVod() ? (getRelayStartOffset() + Number(video.currentTime || 0)) : Number(video.currentTime || 0));

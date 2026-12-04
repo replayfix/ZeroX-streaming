@@ -475,3 +475,43 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   outline: 2px solid var(--zx-focus);
   outline-offset: 2px;
 }
+
+/* Featured title and viewing progress */
+.zerox-home-preview { position: absolute; inset: 0 0 auto; height: 530px; overflow: hidden; background: #15121c; }
+.zerox-preview-art { position: absolute; inset: 0 0 0 auto; width: 72%; height: 100%; object-fit: cover; object-position: center 42%; }
+.zerox-home-preview::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg,#100d16 4%,#100d16f5 25%,#100d1666 61%,transparent 86%),linear-gradient(0deg,var(--zx-bg),transparent 42%); pointer-events: none; }
+.zerox-preview-copy { position: absolute; z-index: 1; left: 48px; top: 75px; width: 740px; }
+.zerox-preview-title { margin: 0 0 16px; font-size: 62px; line-height: 1.08; letter-spacing: -.035em; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.zerox-preview-meta { color: var(--zx-lavender); margin: 0 0 12px; font-size: 22px; }
+.zerox-preview-synopsis { color: #e5dfea; font-size: 24px; line-height: 1.35; margin: 0 0 25px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.zerox-preview-actions { display: flex; align-items: center; gap: 15px; }
+.zerox-preview-actions button { border: 1px solid #ffffff43; border-radius: 9px; padding: 13px 22px; color: var(--zx-ink); background: #25202e; font: 600 22px "Segoe UI",sans-serif; cursor: pointer; }
+.zerox-preview-actions .zerox-preview-play { color: #170c21 !important; background: var(--zx-lavender); }
+.zerox-preview-actions button:is(:hover,:focus-visible,.is-focused) { outline: 2px solid var(--zx-focus); outline-offset: 3px; }
+.zerox-preview-progress, .zerox-card-progress { height: 5px; border: 0; border-radius: 4px; overflow: hidden; appearance: none; }
+.zerox-preview-progress { width: 150px; }
+.zerox-card-progress { position: absolute; inset: auto 9px 8px; width: calc(100% - 18px); z-index: 5; pointer-events: none; }
+.zerox-preview-progress::-webkit-progress-bar, .zerox-card-progress::-webkit-progress-bar { background: #ffffff50; }
+.zerox-preview-progress::-webkit-progress-value, .zerox-card-progress::-webkit-progress-value { background: var(--zx-focus); }
+
+/* One shared desktop HUD for on-demand playback. */
+#screen-player:has(.player-stage.is-vod) #player-vod-infobar {
+  box-sizing: border-box;
+  left: 0; right: 0; bottom: 0;
+  width: 100%; height: auto;
+  min-height: 240px;
+  z-index: 12;
+  padding: 70px 64px 32px;
+  background: linear-gradient(0deg,#0e0a17f7,#0e0a17d0 55%,transparent) !important;
+}
+#screen-player:has(.player-stage.is-vod) .vod-infobar-poster,
+#screen-player:has(.player-stage.is-vod) .vod-infobar-tips { display: none !important; }
+#screen-player:has(.player-stage.is-vod) .vod-infobar-content { position: static; width: 100%; height: auto; flex: 1; }
+#screen-player:has(.player-stage.is-vod) #player-vod-infobar .vod-bottom-row { flex-wrap: wrap !important; row-gap: 14px !important; }
+#screen-player:has(.player-stage.is-vod) .dpb-native-controls { flex: 0 0 100%; justify-content: center; gap: 14px; }
+#screen-player:has(.player-stage.is-vod) .dpb-native-controls .dpb-btn { min-height: 48px; border-radius: 9px; background: #261d32 !important; border-color: #ffffff38 !important; }
+#screen-player:has(.player-stage.is-vod) .dpb-native-controls .dpb-btn:is(:hover,:focus-visible) { outline: 2px solid var(--zx-focus); outline-offset: 2px; }
+#screen-player:has(.player-stage.is-vod) .dpb-native-controls .dpb-play { background: var(--zx-lavender) !important; color: #170c21 !important; }
+#screen-player:has(.player-stage.is-vod) .next-episode-loading { background-color: #130e1a; background-size: cover; background-position: center; }
+#screen-player:has(.player-stage.is-vod) .next-episode-loading.is-active { pointer-events: none; }
+#screen-player:has(.player-stage.is-vod) .next-episode-loading::before { background: linear-gradient(90deg,#100b17e8,#100b1750 65%),linear-gradient(0deg,#0e0a17,transparent 50%); }
