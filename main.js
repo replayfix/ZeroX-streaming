@@ -158,6 +158,7 @@ else {
       icon: path.join(__dirname, "build", "icon.ico"),
       webPreferences: {
         preload: path.join(__dirname, "preload.js"),
+        additionalArguments: ["--zerox-service-port=" + process.env.XUPER_SERVICE_PORT],
         nodeIntegration: false,
         contextIsolation: true,
         sandbox: true,
