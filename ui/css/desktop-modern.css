@@ -237,3 +237,15 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   background: var(--zx-raised) !important;
   border-color: var(--zx-focus) !important;
 }
+
+/* Keep navigation transitions on the current viewport. */
+#screen-home .home-page.is-entering {
+  animation: zerox-page-enter 120ms ease-out;
+}
+@keyframes zerox-page-enter {
+  from { opacity: .82; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #screen-home .home-page.is-entering { animation: none; }
+}
