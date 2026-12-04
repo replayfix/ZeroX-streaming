@@ -379,6 +379,7 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 .zerox-topbar .zerox-brand img {
   width: 52px;
   height: 52px;
+  border-radius: 28%;
 }
 #screen-home .zerox-history-page {
   padding: 21px 48px 70px;
