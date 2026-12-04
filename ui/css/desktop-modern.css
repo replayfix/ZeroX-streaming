@@ -80,18 +80,20 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   position: static;
   width: auto;
   height: auto;
-  color: #b9b7c1;
   font-size: 24px;
   line-height: 1.25;
 }
-#home-tabs .tab-item:hover,
-#home-tabs .tab-item.is-selected {
+#home-tabs .tab-item.is-selected,
+#app.zerox-pointer-input #home-tabs .tab-item:hover {
   background: var(--zx-raised) !important;
 }
+#home-tabs .tab-item .tab-title {
+  color: #b9b7c1 !important;
+}
 #home-tabs .tab-item.is-selected .tab-title,
-#home-tabs .tab-item:hover .tab-title,
-#home-tabs .tab-item.is-focused .tab-title {
-  color: var(--zx-ink);
+#app.zerox-pointer-input #home-tabs .tab-item:hover .tab-title,
+#app:not(.zerox-pointer-input) #home-tabs .tab-item:is(.is-focused, :focus-visible) .tab-title {
+  color: var(--zx-ink) !important;
 }
 #screen-home .home-pages {
   top: 124px;
@@ -345,14 +347,17 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   stroke-linecap: round;
   stroke-linejoin: round;
 }
-.zerox-topbar .zerox-icon-button:hover,
-.zerox-topbar .zerox-profile:hover {
+#app.zerox-pointer-input .zerox-topbar :is(.zerox-icon-button, .zerox-profile):hover {
   background: var(--zx-raised);
 }
-.zerox-topbar .focusable.is-focused,
-.zerox-topbar button:focus-visible {
+#app .zerox-topbar button {
+  outline: none;
+  transition: none !important;
+}
+#app.zerox-pointer-input .zerox-topbar button:hover,
+#app:not(.zerox-pointer-input) .zerox-topbar button:is(.is-focused, :focus-visible) {
   outline: 2px solid var(--zx-focus);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 .zerox-topbar #home-tabs {
   gap: 12px;
