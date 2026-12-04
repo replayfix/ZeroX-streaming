@@ -1,0 +1,239 @@
+/* ZeroX desktop theme */
+:root {
+  --zx-bg: #0d0d10;
+  --zx-panel: #19191f;
+  --zx-raised: #25242c;
+  --zx-ink: #f8f7fa;
+  --zx-lavender: #d4b2ff;
+  --zx-focus: #bc8aff;
+  --zx-border: #3c3745;
+  --dplus-bg-deep: var(--zx-bg);
+  --dplus-surface: var(--zx-panel);
+  --dplus-text: var(--zx-ink);
+  --dplus-border: var(--zx-border);
+  --dplus-border-focus: var(--zx-focus);
+}
+html, body, #app, #screen-home, #screen-welcome, #screen-search,
+#screen-section, #screen-settings, #screen-detail {
+  background: var(--zx-bg) !important;
+}
+.home-page {
+  background-color: var(--zx-bg) !important;
+}
+.zerox-topbar {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 108px;
+  display: flex;
+  align-items: center;
+  gap: 42px;
+  padding: 0 40px;
+  z-index: 34;
+  background: var(--zx-bg);
+  border-bottom: 1px solid #ffffff16;
+}
+.zerox-brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  color: var(--zx-ink);
+  font-size: 35px;
+  font-weight: 700;
+  letter-spacing: -.045em;
+}
+.zerox-brand img {
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+}
+#home-tabs, #home-tabs.is-collapsed {
+  position: static;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  height: auto;
+  padding: 0;
+  border: 0;
+  overflow: visible;
+}
+#home-tabs::before, #home-tabs::after {
+  content: none;
+}
+#home-tabs .tab-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: auto !important;
+  height: 52px;
+  padding: 0 16px;
+  margin: 0;
+  border: 0;
+  border-radius: 9px;
+  cursor: pointer;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#home-tabs .tab-item .tab-title {
+  display: block;
+  position: static;
+  width: auto;
+  height: auto;
+  color: #b9b7c1;
+  font-size: 24px;
+  line-height: 1.25;
+}
+#home-tabs .tab-item:hover,
+#home-tabs .tab-item.is-selected {
+  background: var(--zx-raised) !important;
+}
+#home-tabs .tab-item.is-selected .tab-title,
+#home-tabs .tab-item:hover .tab-title,
+#home-tabs .tab-item.is-focused .tab-title {
+  color: var(--zx-ink);
+}
+#home-tabs .tab-item.is-focused {
+  box-shadow: inset 0 -3px var(--zx-focus) !important;
+}
+#home-notify {
+  top: 24px;
+  right: 40px;
+}
+#screen-home .home-pages {
+  top: 124px;
+  height: calc(100% - 124px);
+}
+#screen-home .home-page {
+  height: 100%;
+}
+.zerox-project-link {
+  position: absolute;
+  top: 335px;
+  left: 48px;
+  padding: 14px 18px;
+  color: var(--zx-lavender);
+  background: var(--zx-panel);
+  border: 1px solid var(--zx-border);
+  border-radius: 10px;
+  font-size: 22px;
+}
+.zerox-project-link.is-focused,
+.zerox-project-link:focus-visible {
+  outline: 2px solid var(--zx-focus);
+  outline-offset: 3px;
+}
+
+#screen-welcome .welcome-mascot,
+#screen-welcome .welcome-name,
+#screen-welcome .welcome-version,
+#screen-welcome .welcome-free {
+  display: none !important;
+}
+#screen-welcome .welcome-logo {
+  display: block !important;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 340px;
+  height: 340px;
+  transform: translate(-50%, -58%);
+}
+#screen-welcome .welcome-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 20%;
+}
+#screen-welcome .welcome-loading {
+  width: 220px !important;
+  left: calc(50% - 110px) !important;
+  top: calc(50% + 175px) !important;
+}
+#screen-welcome .welcome-loader-bar {
+  height: 5px;
+  background: var(--zx-raised);
+  border: 0;
+}
+#screen-welcome .welcome-loader-fill {
+  background: var(--zx-focus) !important;
+  box-shadow: none !important;
+}
+
+.rail-title::before, .detail-related::before, .pcat-title::before {
+  background: var(--zx-focus) !important;
+  box-shadow: none !important;
+}
+.poster, .poster .p-img, .poster.is-focused::after {
+  border-radius: 8px !important;
+}
+.poster, .hero-card {
+  background-color: var(--zx-panel) !important;
+  box-shadow: none !important;
+}
+.poster:hover, .poster.is-focused, .hero-card:hover, .hero-card.is-focused {
+  border-color: var(--zx-focus) !important;
+  box-shadow: 0 0 0 2px var(--zx-focus) !important;
+}
+.poster:hover, .poster.is-focused {
+  transform: translateY(-3px) !important;
+}
+.poster .p-shade {
+  background: linear-gradient(0deg, #08080aeb, #08080a55 52%, transparent) !important;
+}
+.poster .p-score {
+  background: #15141ce8 !important;
+  color: var(--zx-lavender) !important;
+}
+.detail-title, .search-hot-title, .search-empty-title {
+  letter-spacing: -.025em !important;
+}
+.detail-buttons .focusable, .detail-buttons button, .desktop-tool-button {
+  background: var(--zx-panel) !important;
+  border-color: var(--zx-border) !important;
+  color: var(--zx-ink) !important;
+  box-shadow: none !important;
+}
+.detail-buttons .focusable:first-child, .detail-buttons button:first-child,
+.detail-buttons .focusable:first-child:hover, .detail-buttons button:first-child:hover,
+.detail-buttons .focusable:first-child.is-focused {
+  background: var(--zx-ink) !important;
+  color: var(--zx-bg) !important;
+  border-color: var(--zx-ink) !important;
+  transform: none !important;
+}
+.detail-buttons .focusable:first-child *, .detail-buttons button:first-child * {
+  color: var(--zx-bg) !important;
+}
+.detail-buttons .focusable.is-focused, .detail-buttons button:focus-visible,
+.desktop-tool-button:focus-visible, .settings-item.is-focused, .search-sug-chip.is-focused {
+  outline: 2px solid var(--zx-focus);
+  outline-offset: 2px;
+}
+#vod-seek-progress, .vod-seek-progress {
+  background: var(--zx-focus) !important;
+  box-shadow: none !important;
+}
+#vod-seek-thumb, .vod-seek-thumb {
+  border-color: var(--zx-focus) !important;
+  box-shadow: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .poster, .home-tabs .tab-item, .detail-buttons .focusable {
+    transition: none !important;
+  }
+}
+
+
+#desktop-catalog-fab {
+  color: var(--zx-ink) !important;
+  background: var(--zx-panel) !important;
+  border: 1px solid var(--zx-border) !important;
+  border-radius: 8px !important;
+  box-shadow: none !important;
+  font-weight: 600 !important;
+}
+#desktop-catalog-fab:hover, #desktop-catalog-fab:focus-visible {
+  background: var(--zx-raised) !important;
+  border-color: var(--zx-focus) !important;
+}
