@@ -742,7 +742,9 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 .zerox-genre-footer .zerox-results-empty { margin: 0; }
 .zerox-genre-footer .zerox-results-empty:empty { display: none; }
 
+.zerox-profile-panel:has(> .zerox-release-details) > [role=status] { margin-bottom: 16px; }
 .zerox-release-details { margin-top: 24px; }
+.zerox-release-details .zerox-release-notes { margin-bottom: 18px; }
 .zerox-release-details .zerox-profile-button { display: inline-block; margin: 0 14px 10px 0; }
 .zerox-release-notes { white-space: pre-wrap; overflow-wrap: anywhere; }
 .zerox-update-notice {

@@ -295,7 +295,10 @@ function addReleaseLink(target, label, url) {
   link.href = url;
   link.target = "_blank";
   link.rel = "noopener noreferrer";
-  link._activate = () => window.open(url, "_blank", "noopener");
+  link._activate = event => {
+    event?.preventDefault();
+    window.open(url, "_blank", "noopener");
+  };
   target.appendChild(link);
 }
 
