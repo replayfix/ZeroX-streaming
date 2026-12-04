@@ -242,19 +242,6 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 }
 
 
-#desktop-catalog-fab {
-  color: var(--zx-ink) !important;
-  background: var(--zx-panel) !important;
-  border: 1px solid var(--zx-border) !important;
-  border-radius: 8px !important;
-  box-shadow: none !important;
-  font-weight: 600 !important;
-}
-#desktop-catalog-fab:hover, #desktop-catalog-fab:focus-visible {
-  background: var(--zx-raised) !important;
-  border-color: var(--zx-focus) !important;
-}
-
 /* Keep navigation transitions on the current viewport. */
 #screen-home .home-page.is-entering {
   animation: zerox-page-enter 120ms ease-out;
@@ -460,7 +447,6 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   white-space: nowrap;
   font-size: 22px;
 }
-#screen-home:has(.zerox-history-page.is-current) #desktop-catalog-fab,
 #screen-home:has(.zerox-history-page.is-current) #catalog-feedback {
   display: none !important;
 }
