@@ -157,19 +157,41 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   background: var(--zx-focus) !important;
   box-shadow: none !important;
 }
-.poster, .poster .p-img, .poster.is-focused::after {
+.poster, .poster .p-img {
   border-radius: 8px !important;
 }
 .poster, .hero-card {
   background-color: var(--zx-panel) !important;
   box-shadow: none !important;
 }
-.poster:hover, .poster.is-focused, .hero-card:hover, .hero-card.is-focused {
-  border-color: var(--zx-focus) !important;
-  box-shadow: 0 0 0 2px var(--zx-focus) !important;
+
+/* Use one inset ring. The mouse follows :hover independently of keyboard focus. */
+#app :is(.poster, .bento, .hero-card) {
+  transition: none !important;
 }
-.poster:hover, .poster.is-focused {
-  transform: translateY(-3px) !important;
+#app :is(.poster, .bento, .hero-card):is(:hover, .is-focused, :focus-visible) {
+  transform: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+}
+#app :is(.poster, .bento, .hero-card).is-focused::after {
+  border: 0 !important;
+  border-image: none !important;
+  box-shadow: none !important;
+  pointer-events: none;
+}
+#app.zerox-pointer-input :is(.poster, .bento, .hero-card):hover::after,
+#app:not(.zerox-pointer-input) :is(.poster, .bento, .hero-card):is(.is-focused, :focus-visible)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  border: 0 !important;
+  border-image: none !important;
+  border-radius: inherit !important;
+  box-shadow: inset 0 0 0 3px var(--zx-focus) !important;
+  pointer-events: none;
 }
 .poster .p-shade {
   background: linear-gradient(0deg, #08080aeb, #08080a55 52%, transparent) !important;

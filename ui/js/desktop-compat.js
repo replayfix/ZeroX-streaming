@@ -1,6 +1,18 @@
 (function () {
   "use strict";
   window.__XUPER_DESKTOP__ = true;
+  var appRoot = document.getElementById("app");
+  function markPointerInput(event) {
+    if (event.pointerType === "mouse" && !appRoot.classList.contains("zerox-pointer-input")) {
+      appRoot.classList.add("zerox-pointer-input");
+    }
+  }
+  window.addEventListener("pointermove", markPointerInput, { capture: true, passive: true });
+  window.addEventListener("pointerdown", markPointerInput, { capture: true, passive: true });
+  window.addEventListener("keydown", function () {
+    appRoot.classList.remove("zerox-pointer-input");
+  }, true);
+
   var info = {
     modelName: "Windows PC",
     manufacturer: "PC",
