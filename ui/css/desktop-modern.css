@@ -711,3 +711,6 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 .zerox-connection-copy { display: grid; gap: 5px; }
 .zerox-connection-copy strong { color: var(--zx-status); font-size: 24px; }
 .zerox-connection-copy span { color: var(--zx-ink); font-size: 22px; }
+
+.zerox-profile-about p { margin: 0 0 20px; line-height: 1.48; }
+.zerox-profile-about strong { color: var(--zx-ink); }

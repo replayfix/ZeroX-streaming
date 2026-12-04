@@ -305,12 +305,25 @@ function openProfile() {
   function showPage(page) {
     stopProfileDiagnostic();
     panel.replaceChildren();
+    panel.classList.remove("zerox-profile-about");
     profileTab.setAttribute("aria-pressed", String(page === "profile"));
     aboutTab.setAttribute("aria-pressed", String(page === "about"));
     diagnosticTab.setAttribute("aria-pressed", String(page === "diagnostic"));
     if (page === "diagnostic") { showProfileDiagnostic(panel); return; }
     if (page === "about") {
-      panel.append(a("h1", null, "Sobre nosotros"), a("p", null, "ZeroX para Windows."));
+      panel.classList.add("zerox-profile-about");
+      const intro = a("p");
+      intro.append("En ", a("strong", null, "ZeroX"), ", creemos que el entretenimiento no debería tener límites. Nacemos con el propósito de transformar la experiencia digital, reuniendo películas, series, televisión en vivo, deportes y música en una sola plataforma.");
+      const closing = a("p");
+      closing.appendChild(a("strong", null, "ZeroX — Cero límites. Entretenimiento infinito."));
+      panel.append(
+        a("h1", null, "Sobre nosotros"),
+        intro,
+        a("p", null, "Nuestra misión es ofrecer una experiencia de streaming moderna, intuitiva y accesible, combinando tecnología, innovación y un diseño minimalista que permita disfrutar del contenido de manera sencilla y personalizada."),
+        a("p", null, "Trabajamos constantemente para evolucionar, incorporar nuevas funcionalidades y brindar una experiencia de entretenimiento de calidad, adaptada a las necesidades de nuestros usuarios."),
+        a("p", null, "Más que una aplicación, ZeroX busca ser tu espacio de entretenimiento digital, donde cada historia, emoción y momento están a un solo clic."),
+        closing
+      );
       const project = a("a", "zerox-profile-button focusable", "Ver proyecto en GitHub");
       project.href = "https://github.com/replayfix/ZeroX-streaming";
       project.target = "_blank";
