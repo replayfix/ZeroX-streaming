@@ -721,7 +721,9 @@
 
     var debounceSeekTimer = null;
     var pendingDebounceTarget = null;
+    var relaySeek = null;
     function actualizarProgreso(tiempoActual, duracionTotal, fromExternal) {
+      if (fromExternal && relaySeek) return relaySeek.target;
       if (fromExternal && (scrubbing || pendingDebounceTarget !== null)) return pendingDebounceTarget || 0;
       if (!isFinite(duracionTotal) || duracionTotal <= 0) return 0;
       var clamped = Math.max(0, Math.min(duracionTotal, Math.round(Number(tiempoActual) || 0)));
@@ -748,6 +750,7 @@
       if (!isFinite(dur) || dur <= 0) return;
       var clamped = Math.max(0, Math.min(dur - 2, Math.round(targetSec)));
       pendingDebounceTarget = clamped;
+      if (clamped === 0 && bufferedEl) bufferedEl.style.width = "0%";
       clearSubtitlesDuringSeek();
       actualizarProgreso(clamped, dur);
       if (!statusOverlayEl) statusOverlayEl = document.getElementById("player-status");
@@ -791,13 +794,15 @@
       if (seekable && !scrubbing && dur > 0) {
         if (pendingDebounceTarget !== null) {
           actualizarProgreso(pendingDebounceTarget, dur);
+        } else if (relaySeek) {
+          actualizarProgreso(relaySeek.target, dur);
         } else if (!video.seeking) {
           var rawCur = Number(video.currentTime || 0);
           var cur = isRelayVod() ? (getRelayStartOffset() + rawCur) : rawCur;
           actualizarProgreso(cur, dur);
         }
         try {
-          if (video.buffered && video.buffered.length) {
+          if (!relaySeek && pendingDebounceTarget === null && video.buffered && video.buffered.length) {
             var bEnd = video.buffered.end(video.buffered.length - 1);
             var bAbs = isRelayVod() ? (getRelayStartOffset() + bEnd) : bEnd;
             bufferedEl.style.width = Math.min(100, (bAbs / dur) * 100).toFixed(2) + "%";
@@ -837,13 +842,15 @@
               u.searchParams.set("h264", "1");
             }
             if (window.XuperDesktopMedia) window.XuperDesktopMedia.stop(video);
-            video.src = u.toString();
+            relaySeek = { source: u.toString(), target: targetSec };
+            if (bufferedEl) bufferedEl.style.width = "0%";
+            video.src = relaySeek.source;
             video.load();
             if (!wasPaused) {
               var pr = video.play();
               if (pr && pr.catch) pr.catch(function () {});
             }
-          } catch (_) {}
+          } catch (_) { relaySeek = null; }
         }
         showBar();
         return;
@@ -1005,7 +1012,7 @@
             if (!playerIsActive() || !isRelayVod()) return;
             if (video.paused || video.ended || video.readyState < 2) {
               if (durBefore > 180) {
-                commitSeekRatio(Math.max(0, Math.min(durBefore - 2, curBefore)) / durBefore);
+                commitSeekRatio(Math.max(0, Math.min(durBefore - 2, curBefore)) / durBefore, durBefore);
               }
             }
           }, 450);
@@ -1072,6 +1079,7 @@
     screenPlayer.addEventListener("mousemove", showBar);
     var lastBaseSrc = "";
     video.addEventListener("loadstart", function () {
+      if (relaySeek && (video.__xtRawSrc || video.src) !== relaySeek.source) relaySeek = null;
       clearSubtitlesDuringSeek();
       var base = String(video.src || "").split("?")[0];
       if (base && base !== lastBaseSrc) {
@@ -1084,7 +1092,12 @@
     video.addEventListener("seeking", clearSubtitlesDuringSeek);
     video.addEventListener("waiting", clearSubtitlesDuringSeek);
     video.addEventListener("stalled", syncVideoOverlayAndSubs);
-    video.addEventListener("loadeddata", syncVideoOverlayAndSubs);
+    video.addEventListener("loadeddata", function () {
+      if (relaySeek && (video.__xtRawSrc || video.src) === relaySeek.source) relaySeek = null;
+      updateBarState();
+    });
+    video.addEventListener("seeked", updateBarState);
+    video.addEventListener("error", function () { relaySeek = null; });
     video.addEventListener("playing", function () {
       syncVideoOverlayAndSubs();
       updateBarState();
