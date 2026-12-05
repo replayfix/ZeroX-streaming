@@ -332,7 +332,7 @@
       autoCodecTimer = null;
       if (video.__xtRawSrc !== source || window.X?.playerItem !== item ||
           window.X?.playerEpisode !== episode || video.ended || video.seeking ||
-          (!starting && video.paused) || (video.videoWidth > 0 && video.currentTime > position + 0.25)) return;
+          video.paused || (video.videoWidth > 0 && video.currentTime > position + 0.25)) return;
       recoverVideo();
     }, starting ? 14000 : 9000);
   }
@@ -733,7 +733,18 @@
       return clamped;
     }
     window.__xuperActualizarProgreso = actualizarProgreso;
+    function seekStillApplies() {
+      var item = window.X?.playerItem;
+      var episode = window.X?.playerEpisode;
+      var source = video.__xtRawSrc || video.currentSrc || video.src;
+      return function () {
+        return playerIsActive() && window.X?.playerMode === "vod" &&
+          window.X.playerItem === item && window.X.playerEpisode === episode &&
+          (video.__xtRawSrc || video.currentSrc || video.src) === source;
+      };
+    }
     function scheduleDebouncedSeek(targetSec, dur) {
+      var isSamePlayback = seekStillApplies();
       if (!isFinite(dur) || dur <= 0) return;
       var clamped = Math.max(0, Math.min(dur - 2, Math.round(targetSec)));
       pendingDebounceTarget = clamped;
@@ -750,9 +761,12 @@
         debounceSeekTimer = null;
         var finalTarget = pendingDebounceTarget;
         pendingDebounceTarget = null;
-        if (finalTarget !== null) {
-          commitSeekRatio(finalTarget / dur, dur);
+        if (!isSamePlayback()) {
+          holdAudioWhileLoading(false);
+          if (subOverlayEl) subOverlayEl.classList.remove("dpb-subs-hidden");
+          return;
         }
+        if (finalTarget !== null) commitSeekRatio(finalTarget / dur, dur);
       }, 350);
     }
 
@@ -806,6 +820,7 @@
     var seekWatchTimer = null;
     function commitSeekRatio(r, dur) {
       if (dur <= 0) return;
+      var wasPaused = video.paused;
       clearSubtitlesDuringSeek();
       // In fMP4 relay (:8795/s/ or /fix?), reload the relay URL directly with ?start=<targetSec>!
       // Calling app.js's track._activate -> Ur() sets Fe.currentTime on an unbuffered fMP4 stream,
@@ -824,15 +839,16 @@
             if (window.XuperDesktopMedia) window.XuperDesktopMedia.stop(video);
             video.src = u.toString();
             video.load();
-            var pr = video.play();
-            if (pr && pr.catch) pr.catch(function () {});
+            if (!wasPaused) {
+              var pr = video.play();
+              if (pr && pr.catch) pr.catch(function () {});
+            }
           } catch (_) {}
         }
         showBar();
         return;
       }
       var target = Math.max(0, Math.min(dur - 1, r * dur));
-      var wasPaused = video.paused;
       var engine = window.XuperDesktopMedia && window.XuperDesktopMedia.current ? window.XuperDesktopMedia.current(video) : null;
       if (engine && engine.kind === "mpegts") {
         var maxBuf = 0;
@@ -844,9 +860,10 @@
       if (!wasPaused) {
         try { var p = video.play(); if (p && p.catch) p.catch(function () {}); } catch (_) {}
         // Safety watchdog: if seek stalls on a PTS gap after 2.2s, snap to nearest buffered keyframe
+        var isSamePlayback = seekStillApplies();
         seekWatchTimer = setTimeout(function () {
           seekWatchTimer = null;
-          if (!playerIsActive() || video.paused) return;
+          if (!isSamePlayback() || video.paused) return;
           if (video.seeking || video.readyState < 3) {
             try {
               var cur = video.currentTime || target;
