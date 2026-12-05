@@ -670,7 +670,7 @@
       var isVod = isSeekableVod();
       if (isVod) {
         if (liveBar) liveBar.classList.remove("dpb-mouse-visible");
-        vodBar.classList.add("is-visible", "dpb-mouse-visible");
+        vodBar.classList.add("dpb-mouse-visible");
       } else if (liveBar) {
         vodBar.classList.remove("dpb-mouse-visible");
         liveBar.classList.add("dpb-mouse-visible");
@@ -1108,7 +1108,7 @@
       var now = Date.now();
       if (now - lastBarTick < 150) return;
       lastBarTick = now;
-      if (vodBar.classList.contains("dpb-mouse-visible") || vodBar.classList.contains("is-visible") || (liveBar && liveBar.classList.contains("dpb-mouse-visible"))) {
+      if (vodBar.classList.contains("dpb-mouse-visible") || (liveBar && liveBar.classList.contains("dpb-mouse-visible"))) {
         updateBarState();
       }
     });

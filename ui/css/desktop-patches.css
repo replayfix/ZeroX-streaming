@@ -696,8 +696,7 @@ button,
 }
 
 /* Keep subtitles cleanly above the VOD player bar whenever the bar is visible */
-#screen-player:has(#player-vod-infobar.dpb-mouse-visible) .player-subtitles,
-#screen-player:has(#player-vod-infobar.is-visible) .player-subtitles {
+#screen-player:has(#player-vod-infobar.dpb-mouse-visible) .player-subtitles {
   bottom: 210px !important;
 }
 .player-subtitles {
@@ -715,7 +714,7 @@ button,
   transform: translateZ(0);
   backface-visibility: hidden;
 }
-#screen-player .player-vod-infobar:not(.dpb-mouse-visible):not(.is-visible),
+#screen-player .player-vod-infobar:not(.dpb-mouse-visible),
 #screen-player .player-infobar:not(.dpb-mouse-visible):not(.is-active),
 #screen-player .desktop-player-tools:not(.is-visible) {
   visibility: hidden !important;
