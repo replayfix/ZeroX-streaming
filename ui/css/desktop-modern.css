@@ -885,3 +885,43 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   border-color: var(--zx-lavender) !important;
   box-shadow: 0 0 0 2px var(--zx-lavender) !important;
 }
+
+#dialog-playsettings .dps-body {
+  padding: 30px 56px 26px;
+  min-height: 0;
+  overflow-y: auto;
+}
+#dialog-playsettings .dps-row {
+  height: auto;
+  min-height: 52px;
+  margin: 0 0 16px;
+}
+#dialog-playsettings .dps-row:last-child { margin-bottom: 0; }
+#dialog-playsettings .dps-label {
+  flex: 0 0 170px;
+  width: 170px;
+  min-width: 0;
+  align-self: flex-start;
+  padding-top: 11px;
+}
+#dialog-playsettings .dps-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 174px), 1fr));
+  gap: 14px;
+  min-width: 0;
+  padding: 4px;
+  overflow: visible;
+}
+#dialog-playsettings .dps-options .dps-btn {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 52px;
+  margin: 0;
+  padding: 6px 20px;
+  font-size: 22px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#dialog-playsettings .dps-options .dps-btn.is-selected::after { right: 9px; }

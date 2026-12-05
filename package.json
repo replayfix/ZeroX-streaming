@@ -1,7 +1,7 @@
 {
   "name": "zerox-streaming",
   "productName": "ZeroX",
-  "version": "3.2.7",
+  "version": "3.2.8",
   "pcVersion": "2.1.0",
   "description": "Aplicación ZeroX para Windows",
   "main": "main.js",
