@@ -763,3 +763,29 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 .zerox-update-notice h2 { margin: 0 0 12px; font-size: 24px; }
 .zerox-update-notice p { margin: 0 0 18px; font-size: 19px; }
 .zerox-update-actions { display: flex; flex-wrap: wrap; gap: 12px; }
+
+#screen-first-profile.is-active {
+  display: grid;
+  place-items: center;
+  background: var(--zx-bg);
+}
+#zerox-first-profile-form { width: min(520px, 90%); }
+#zerox-first-profile-form img { width: 76px; height: 76px; margin-bottom: 18px; }
+#zerox-first-profile-form label { display: block; margin-bottom: 10px; font-size: 22px; }
+#zerox-first-profile-form input {
+  display: block;
+  width: 100%;
+  margin-bottom: 18px;
+  padding: 12px 14px;
+  border: 1px solid #554960;
+  border-radius: 8px;
+  background: #120f18;
+  color: var(--zx-ink);
+  font: inherit;
+  font-size: 24px;
+}
+#zerox-first-profile-error:not(:empty) { margin: 0 0 18px; }
+#zerox-first-profile-form :is(input, button):focus-visible {
+  outline: 2px solid var(--zx-lavender);
+  outline-offset: 3px;
+}

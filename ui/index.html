@@ -98,7 +98,7 @@ if (!Array.prototype.findIndex) {
   };
 }
 </script>
-  <link rel="stylesheet" href="css/desktop-modern.css?v=zerox-27">
+  <link rel="stylesheet" href="css/desktop-modern.css?v=zerox-28">
 </head>
 <body>
 <div id="app">
@@ -304,6 +304,17 @@ if (!Array.prototype.findIndex) {
   <!-- ============================================================
        SETTINGS  (activity_setting.xml)
        ============================================================ -->
+  <section id="screen-first-profile" class="screen">
+    <form id="zerox-first-profile-form" class="zerox-profile-panel">
+      <img src="images/logo-transparent.png" alt="ZeroX">
+      <h1>Configura tu perfil</h1>
+      <label for="zerox-first-profile-name">Nombre</label>
+      <input id="zerox-first-profile-name" type="text" maxlength="40" autocomplete="off">
+      <p id="zerox-first-profile-error" role="status"></p>
+      <button type="submit" class="zerox-profile-button zerox-profile-save">Continuar</button>
+    </form>
+  </section>
+
   <section id="screen-profile" class="screen">
     <div id="zerox-profile-content" class="zerox-profile-content"></div>
   </section>
@@ -597,7 +608,7 @@ if (!Array.prototype.findIndex) {
 <script src="js/poster-loading.js?v=zerox-22"></script>
 <script src="js/catalog-rails.js"></script>
 <script src="../catalog-genres.js"></script>
-<script src="js/app.js?v=zerox-25"></script>
+<script src="js/app.js?v=zerox-28"></script>
 <script src="js/desktop-window.js"></script>
 </body>
 </html>
