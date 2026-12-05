@@ -866,3 +866,22 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
 #player-playsetting-view .psv-btn:is(:hover, :focus-visible, .is-focused) .psv-check {
   background: var(--zx-lavender) !important;
 }
+
+/* Audio, quality and subtitle options in the playback settings dialog. */
+#dialog-playsettings .dps-btn:is(:hover, :focus-visible, .is-focused),
+#dialog-playsettings .dps-exit-btn:is(:hover, :focus-visible, .is-focused) {
+  background: #353044 !important;
+  border-color: var(--zx-lavender) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  outline: 2px solid var(--zx-lavender) !important;
+  outline-offset: 1px;
+  transform: none !important;
+}
+#dialog-playsettings .dps-btn.is-selected:is(:hover, :focus-visible, .is-focused)::after {
+  background: var(--zx-lavender);
+}
+#dialog-playsettings .dps-switch:is(:hover, :focus-visible, .is-focused) {
+  border-color: var(--zx-lavender) !important;
+  box-shadow: 0 0 0 2px var(--zx-lavender) !important;
+}
