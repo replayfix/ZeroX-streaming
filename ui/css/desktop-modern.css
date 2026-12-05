@@ -789,3 +789,65 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   outline: 2px solid var(--zx-lavender);
   outline-offset: 3px;
 }
+
+/* Shared movie and series detail controls */
+#screen-detail {
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, sans-serif;
+}
+#screen-detail .detail-title,
+#screen-detail .detail-related { font-weight: 600 !important; }
+#screen-detail :is(.detail-meta, .detail-season-info, .detail-credits, .detail-genres, .detail-synopsis) {
+  font-weight: 400 !important;
+}
+#screen-detail :is(.detail-badge, .detail-season-info, .detail-credits .label) {
+  font-weight: 500 !important;
+}
+#screen-detail .detail-buttons {
+  top: 478px !important;
+  display: flex;
+  gap: 16px;
+  height: 52px;
+}
+#screen-detail .detail-btn {
+  min-width: 0;
+  height: 52px;
+  margin: 0;
+  padding: 0 22px;
+  transform: none !important;
+}
+#screen-detail .detail-btn,
+#screen-detail .detail-btn span {
+  font-size: 21px !important;
+  font-weight: 500 !important;
+}
+#screen-detail .detail-bottom { top: 550px !important; }
+#screen-detail :is(.detail-seasons-rail, .detail-ranges, .detail-episodes) {
+  gap: 14px;
+  height: 58px;
+  padding: 4px 4px 4px 0;
+}
+#screen-detail :is(.detail-season-btn, .detail-range, .detail-episode) {
+  flex-shrink: 0;
+  margin: 0;
+  height: 48px;
+  line-height: 46px;
+  font-size: 21px !important;
+  font-weight: 500 !important;
+}
+#screen-detail .detail-episode { width: 86px; }
+#screen-detail .detail-episode .ep-num {
+  line-height: 46px;
+  font-size: 21px !important;
+  font-weight: 500 !important;
+}
+#screen-detail .detail-episodes { top: 78px; }
+#screen-detail .detail-bottom:has(.detail-seasons-rail) .detail-ranges {
+  top: 78px;
+  left: 80px;
+}
+#screen-detail .detail-bottom:has(.detail-seasons-rail):has(.detail-ranges) .detail-episodes { top: 144px; }
+#screen-detail .detail-bottom:has(.detail-seasons-rail):has(.detail-ranges) .detail-related { top: 216px !important; }
+#screen-detail .detail-bottom:has(.detail-seasons-rail):has(.detail-ranges) .detail-grid {
+  top: 258px !important;
+  height: 250px !important;
+}

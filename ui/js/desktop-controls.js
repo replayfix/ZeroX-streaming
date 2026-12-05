@@ -225,7 +225,7 @@
     return /(?:[?&]h264=1(?:&|$)|\/fix\?)/i.test(String(u || ""));
   }
   var autoCodecTimer = null;
-  var autoCodecTriedUrl = "";
+  var autoCodecAttempted = false;
   function clearAutoCodecTimer() {
     if (autoCodecTimer) { clearTimeout(autoCodecTimer); autoCodecTimer = null; }
   }
@@ -249,7 +249,7 @@
     var rawUrl = (v.__xtRawSrc && !/^blob:/i.test(v.__xtRawSrc) ? v.__xtRawSrc : "") ||
                  (pb && pb.url ? pb.url : "") ||
                  (v.currentSrc && !/^blob:/i.test(v.currentSrc) ? v.currentSrc : "");
-    if (!rawUrl) return;
+    if (!/^https?:\/\//i.test(rawUrl)) return false;
     var currentlyH264 = !!window.__xtFixVideoActive || isFixUrl(rawUrl);
     var wantH264 = typeof forceH264 === "boolean" ? forceH264 : !currentlyH264;
     var existingStart = 0;
@@ -302,7 +302,9 @@
         nextUrl = baseBack;
       }
     }
-    if (!nextUrl) return;
+    if (!nextUrl) return false;
+    var item = window.X && window.X.playerItem;
+    var episode = window.X && window.X.playerEpisode;
     clearAutoCodecTimer();
     var stEl = document.getElementById("player-status");
     if (stEl) {
@@ -318,6 +320,7 @@
       v.load();
     } catch (_) {}
     setTimeout(function () {
+      if (!playerIsActive() || window.X?.playerItem !== item || window.X?.playerEpisode !== episode || v.__xtRawSrc) return;
       try {
         window.__xtFixVideoActive = wantH264;
         v.src = nextUrl;
@@ -328,40 +331,57 @@
       syncFixVideoButton();
     }, 60);
     syncFixVideoButton();
+    return true;
   }
   function toggleFixVideo(ev) {
     if (ev && typeof ev.stopPropagation === "function") ev.stopPropagation();
     switchVideoCodec(undefined, false);
   }
-  function armAutoCodecFallback() {
-    clearAutoCodecTimer();
-    var v = document.getElementById("player-video");
-    if (!v || !playerIsActive()) return;
-    var cur = String(v.__xtRawSrc || v.src || "");
-    if (!cur || isFixUrl(cur) || window.__xtFixVideoActive) return;
-    if (!/:8795\/s\//.test(cur)) return;
-    var baseKey = cur.split("?")[0];
-    if (autoCodecTriedUrl === baseKey) return;
+  function recoverVideo() {
+    var video = document.getElementById("player-video");
+    if (!playerIsActive() || window.X?.playerMode !== "vod" ||
+        !video?.__xtRawSrc || autoCodecAttempted || window.__xtFixVideoActive || isFixUrl(video.__xtRawSrc)) return false;
+    autoCodecAttempted = switchVideoCodec(true, true);
+    return autoCodecAttempted;
+  }
+  function armAutoCodecFallback(starting) {
+    if (autoCodecTimer || autoCodecAttempted || !playerIsActive() || window.X?.playerMode !== "vod") return;
+    var video = document.getElementById("player-video");
+    var source = video?.__xtRawSrc;
+    if (!source || isFixUrl(source) || window.__xtFixVideoActive || (!starting && video.paused)) return;
+    var item = window.X.playerItem;
+    var episode = window.X.playerEpisode;
+    var position = video.currentTime;
     autoCodecTimer = setTimeout(function () {
       autoCodecTimer = null;
-      if (!playerIsActive() || window.__xtFixVideoActive) return;
-      var hasFrame = v.readyState >= 2 && Number(v.videoWidth || 0) > 0;
-      if (!hasFrame) {
-        autoCodecTriedUrl = baseKey;
-        switchVideoCodec(true, true);
-      }
-    }, 6500);
+      if (video.__xtRawSrc !== source || window.X?.playerItem !== item ||
+          window.X?.playerEpisode !== episode || video.ended || video.seeking ||
+          (!starting && video.paused) || video.currentTime > position + 0.25) return;
+      recoverVideo();
+    }, starting ? 14000 : 9000);
   }
+  window.ZeroXVideoRecovery = {
+    recover: recoverVideo,
+    reset: function () {
+      clearAutoCodecTimer();
+      autoCodecAttempted = false;
+      window.__xtFixVideoActive = false;
+    }
+  };
   if (fixVideoButton) {
     fixVideoButton._activate = toggleFixVideo;
     fixVideoButton.addEventListener("click", toggleFixVideo);
     var pv = document.getElementById("player-video");
     if (pv) {
-      pv.addEventListener("loadstart", function () { syncFixVideoButton(); armAutoCodecFallback(); });
-      pv.addEventListener("playing", clearAutoCodecTimer);
-      pv.addEventListener("canplay", function () {
-        if (Number(pv.videoWidth || 0) > 0) clearAutoCodecTimer();
+      pv.addEventListener("loadstart", function () {
+        clearAutoCodecTimer();
+        syncFixVideoButton();
+        armAutoCodecFallback(true);
       });
+      pv.addEventListener("waiting", function () { armAutoCodecFallback(false); });
+      pv.addEventListener("stalled", function () { armAutoCodecFallback(false); });
+      pv.addEventListener("playing", clearAutoCodecTimer);
+      pv.addEventListener("emptied", clearAutoCodecTimer);
     }
     syncFixVideoButton();
   }
