@@ -429,7 +429,8 @@ function openProfile() {
         a("p", null, "Nuestra misión es ofrecer una experiencia de streaming moderna, intuitiva y accesible, combinando tecnología, innovación y un diseño minimalista que permita disfrutar del contenido de manera sencilla y personalizada."),
         a("p", null, "Trabajamos constantemente para evolucionar, incorporar nuevas funcionalidades y brindar una experiencia de entretenimiento de calidad, adaptada a las necesidades de nuestros usuarios."),
         a("p", null, "Más que una aplicación, ZeroX busca ser tu espacio de entretenimiento digital, donde cada historia, emoción y momento están a un solo clic."),
-        closing
+        closing,
+        a("p", null, "By Jonathan (JTechStore)")
       );
       const project = a("a", "zerox-profile-button focusable", "Ver proyecto en GitHub");
       project.href = "https://github.com/replayfix/ZeroX-streaming";
