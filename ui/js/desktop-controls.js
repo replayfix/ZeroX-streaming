@@ -1,27 +1,5 @@
 (function () {
   "use strict";
-  /* One-time migration: ensure PC starts in Modo Fluido + 1080p (never 4K) */
-  try {
-    if (!localStorage.getItem("xuper_pc_defaults_smooth_1080_v1")) {
-      localStorage.setItem("xuper_pc_defaults_smooth_1080_v1", "1");
-      var gp = JSON.parse(localStorage.getItem("xuper_global_playback_v1") || "{}");
-      gp.streamMode = "smooth";
-      gp.quality = "1080";
-      localStorage.setItem("xuper_global_playback_v1", JSON.stringify(gp));
-      var lp = JSON.parse(localStorage.getItem("xuper_local_profile_v1") || "{}");
-      if (lp && typeof lp === "object") {
-        lp.playback = Object.assign({}, lp.playback || {}, { streamMode: "smooth", quality: "1080" });
-        localStorage.setItem("xuper_local_profile_v1", JSON.stringify(lp));
-      }
-      if (window.X) {
-        window.X.streamMode = "smooth";
-        if (window.X.playback) {
-          window.X.playback.streamMode = "smooth";
-          window.X.playback.quality = "1080";
-        }
-      }
-    }
-  } catch (_) {}
   var api = window.xuperDesktopInfo || null;
   var overlay = document.getElementById("desktop-cast-overlay");
   var openButton = document.getElementById("desktop-cast-open");
@@ -257,11 +235,9 @@
       var parsed = new URL(rawUrl);
       existingStart = Math.max(0, Number(parsed.searchParams.get("start") || 0));
     } catch (_) {}
-    var totEl = document.getElementById("vod-time-total");
-    var totM = String(totEl && totEl.textContent || "").trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-    var maxDur = totM ? (totM[3] != null ? (Number(totM[1]) * 3600 + Number(totM[2]) * 60 + Number(totM[3])) : (Number(totM[1]) * 60 + Number(totM[2]))) : 0;
+    var maxDur = window.ZeroXPlaybackClock?.duration() || 0;
     var pos = Math.max(0, Math.floor(existingStart + (Number(v.currentTime) || 0)));
-    if (maxDur > 180 && pos >= maxDur - 15) pos = 0;
+    if (maxDur > 0) pos = Math.min(pos, Math.max(0, maxDur - 1));
 
     var nextUrl = "";
     if (wantH264) {
@@ -356,7 +332,7 @@
       autoCodecTimer = null;
       if (video.__xtRawSrc !== source || window.X?.playerItem !== item ||
           window.X?.playerEpisode !== episode || video.ended || video.seeking ||
-          (!starting && video.paused) || video.currentTime > position + 0.25) return;
+          (!starting && video.paused) || (video.videoWidth > 0 && video.currentTime > position + 0.25)) return;
       recoverVideo();
     }, starting ? 14000 : 9000);
   }
@@ -380,7 +356,9 @@
       });
       pv.addEventListener("waiting", function () { armAutoCodecFallback(false); });
       pv.addEventListener("stalled", function () { armAutoCodecFallback(false); });
-      pv.addEventListener("playing", clearAutoCodecTimer);
+      pv.addEventListener("playing", function () {
+        if (pv.videoWidth > 0) clearAutoCodecTimer();
+      });
       pv.addEventListener("emptied", clearAutoCodecTimer);
     }
     syncFixVideoButton();
@@ -628,10 +606,7 @@
     function getRelayStartOffset() {
       var u = String(video.__xtRawSrc || video.src || "");
       var m = /[?&]start=(\d+)/.exec(u);
-      var st = m ? Math.max(0, parseInt(m[1], 10) || 0) : 0;
-      var dur = getEffectiveDuration();
-      if (dur > 0 && st >= dur - 5) return 0;
-      return st;
+      return m ? Math.max(0, parseInt(m[1], 10) || 0) : 0;
     }
     var subOverlayEl = document.getElementById("player-subtitles");
     var statusOverlayEl = document.getElementById("player-status");
@@ -677,6 +652,7 @@
     }
     function getEffectiveDuration() {
       if (!screenPlayer.querySelector(".player-stage.is-vod") && !isRelayVod()) return 0;
+      if (isRelayVod()) return window.ZeroXPlaybackClock?.duration() || 0;
       if (isFinite(video.duration) && video.duration > 0 && video.duration < 86400) return video.duration;
       var parsed = parseClockSec(totTimeEl && totTimeEl.textContent);
       return (parsed > 0 && parsed < 86400) ? parsed : 0;
@@ -757,7 +733,7 @@
       return clamped;
     }
     window.__xuperActualizarProgreso = actualizarProgreso;
-    function scheduleDebouncedSeek(targetSec, dur, lastClientX) {
+    function scheduleDebouncedSeek(targetSec, dur) {
       if (!isFinite(dur) || dur <= 0) return;
       var clamped = Math.max(0, Math.min(dur - 2, Math.round(targetSec)));
       pendingDebounceTarget = clamped;
@@ -775,7 +751,7 @@
         var finalTarget = pendingDebounceTarget;
         pendingDebounceTarget = null;
         if (finalTarget !== null) {
-          commitSeekRatio(finalTarget / dur, lastClientX);
+          commitSeekRatio(finalTarget / dur, dur);
         }
       }, 350);
     }
@@ -828,8 +804,7 @@
       return actualizarProgreso(Math.max(0, Math.min(dur - 1, Math.round(r * dur))), dur);
     }
     var seekWatchTimer = null;
-    function commitSeekRatio(r, lastClientX) {
-      var dur = getEffectiveDuration();
+    function commitSeekRatio(r, dur) {
       if (dur <= 0) return;
       clearSubtitlesDuringSeek();
       // In fMP4 relay (:8795/s/ or /fix?), reload the relay URL directly with ?start=<targetSec>!
@@ -842,6 +817,7 @@
           try {
             var u = new URL(curUrl);
             u.searchParams.set("start", String(targetSec));
+            u.searchParams.set("_r", String(Date.now()));
             if (window.__xtFixVideoActive && /^\/s\//.test(u.pathname)) {
               u.searchParams.set("h264", "1");
             }
@@ -936,11 +912,11 @@
         scrubbing = false;
         track.classList.remove("is-scrubbing");
         if (pendingSeekRatio !== null) {
-          var r = pendingSeekRatio;
+          var r = ev && Number.isFinite(ev.clientX) ? ratioFromEvent(ev) : pendingSeekRatio;
           pendingSeekRatio = null;
           var dur = getEffectiveDuration();
           if (dur > 0) {
-            scheduleDebouncedSeek(r * dur, dur, ev && ev.clientX);
+            scheduleDebouncedSeek(r * dur, dur);
           }
         }
         showBar();

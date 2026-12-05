@@ -101,19 +101,6 @@
           return srcDesc.set.call(this, raw);
         }
         var str = stripWebOsMediaOption(raw);
-        if (str && /:8795\/(?:[st]\/|fix\?)/.test(str)) {
-          try {
-            var uSan = new URL(str);
-            var stVal = Number(uSan.searchParams.get("start") || 0);
-            var totEl = document.getElementById("vod-time-total");
-            var totM = String(totEl && totEl.textContent || "").trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?$/);
-            var totSec = totM ? (totM[3] != null ? (Number(totM[1]) * 3600 + Number(totM[2]) * 60 + Number(totM[3])) : (Number(totM[1]) * 60 + Number(totM[2]))) : 0;
-            if (stVal > 0 && ((totSec > 180 && stVal >= totSec - 15) || stVal > 21600)) {
-              uSan.searchParams.delete("start");
-              str = uSan.toString();
-            }
-          } catch (_) {}
-        }
         if (window.__xtFixVideoActive && str && /^http:\/\/127\.0\.0\.1:8795\/s\//i.test(str) && !/[?&]h264=1(?:&|$)/i.test(str)) {
           str += (str.indexOf("?") >= 0 ? "&" : "?") + "h264=1";
         }
