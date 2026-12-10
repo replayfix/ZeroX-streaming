@@ -289,17 +289,67 @@ function showProfileDiagnostic(panel) {
   check();
 }
 
-function addReleaseLink(target, label, url) {
-  if (!url) return;
-  const link = a("a", "zerox-profile-button focusable", label);
-  link.href = url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
-  link._activate = event => {
-    event?.preventDefault();
-    window.open(url, "_blank", "noopener");
+let updateProgress = null;
+
+function showUpdateProgress() {
+  const labels = {
+    checking: "Comprobando la actualización…",
+    downloading: "Descargando actualización…",
+    verifying: "Verificando el instalador…",
+    installing: "Iniciando la instalación. ZeroX se cerrará…"
   };
-  target.appendChild(link);
+  for (const controls of document.querySelectorAll(".zerox-install-update")) {
+    const button = controls.querySelector("button");
+    const bar = controls.querySelector("progress");
+    const status = controls.querySelector("[role=status]");
+    const phase = updateProgress?.phase;
+    const busy = Boolean(phase && phase !== "error");
+    button.disabled = busy;
+    bar.hidden = !busy;
+    if (phase === "downloading") {
+      bar.value = updateProgress.percent;
+      status.textContent = labels[phase] + " " + updateProgress.percent + "%";
+    } else {
+      bar.removeAttribute("value");
+      status.textContent = labels[phase] || updateProgress?.message || "";
+    }
+  }
+}
+
+window.xuperDesktopInfo?.onUpdateProgress?.(progress => {
+  updateProgress = progress;
+  showUpdateProgress();
+});
+
+function addUpdateButton(target, release) {
+  if (!release.download) {
+    target.appendChild(a("p", null, "El instalador aún no está disponible."));
+    return;
+  }
+  const controls = a("div", "zerox-install-update");
+  const button = a("button", "zerox-profile-button focusable", "Descargar e instalar");
+  button.type = "button";
+  const bar = a("progress");
+  bar.max = 100;
+  bar.setAttribute("aria-label", "Progreso de actualización");
+  const status = a("p");
+  status.setAttribute("role", "status");
+  controls.append(button, bar, status);
+  target.appendChild(controls);
+  button._activate = async () => {
+    if (button.disabled) return;
+    updateProgress = { phase: "checking" };
+    showUpdateProgress();
+    try {
+      const result = await window.xuperDesktopInfo.installUpdate(release.latest);
+      if (result.ok) return;
+      updateProgress = { phase: "error", message: result.message };
+    } catch (_) {
+      updateProgress = { phase: "error", message: "No se pudo iniciar la actualización. Inténtalo de nuevo." };
+    }
+    showUpdateProgress();
+  };
+  showUpdateProgress();
 }
 
 let stopProfileReleaseRefresh = () => {};
@@ -317,7 +367,7 @@ function showReleasePanel(panel, createButton) {
   async function refresh(force, automatic) {
     if (check.disabled) return;
     check.disabled = true;
-    if (!automatic) status.textContent = "Consultando GitHub…";
+    if (!automatic) status.textContent = "Buscando actualizaciones…";
     let result;
     try {
       result = await window.xuperDesktopInfo.checkRelease(force);
@@ -340,8 +390,7 @@ function showReleasePanel(panel, createButton) {
     if (!result.latest) return;
     details.append(a("h2", null, "Novedades de ZeroX " + result.latest));
     if (result.notes) details.append(a("p", "zerox-release-notes", result.notes));
-    addReleaseLink(details, "Ver versión en GitHub", result.url);
-    if (result.status === "available") addReleaseLink(details, "Descargar instalador", result.download);
+    if (result.status === "available") addUpdateButton(details, result);
   }
 
   refresh(true);
@@ -369,8 +418,7 @@ async function checkForStartupRelease() {
     notice.append(title);
     if (release.notes) notice.append(a("p", "zerox-release-notes", release.notes));
     const actions = a("div", "zerox-update-actions");
-    addReleaseLink(actions, release.download ? "Descargar instalador" : "Ver versión en GitHub",
-      release.download || release.url);
+    addUpdateButton(actions, release);
     const dismiss = a("button", "zerox-profile-button focusable", "Cerrar");
     dismiss.type = "button";
     dismiss._activate = () => notice.remove();
@@ -452,7 +500,6 @@ function openProfile() {
         closing,
         a("p", null, "By Jonathan (JTechStore)")
       );
-      addReleaseLink(panel, "Ver proyecto en GitHub", "https://github.com/replayfix/ZeroX-streaming");
       return;
     }
 

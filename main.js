@@ -3,7 +3,7 @@ const { app, BrowserWindow, dialog, shell, ipcMain, screen } = require("electron
 const path = require("node:path");
 const fs = require("node:fs");
 const http = require("node:http");
-const { execFileSync } = require("node:child_process");
+const { execFileSync, spawn } = require("node:child_process");
 const { createHash } = require("node:crypto");
 
 function isLocalOwner() {
@@ -251,12 +251,43 @@ else {
 
   app.whenReady().then(async () => {
     try {
-      const { checkRelease } = require("./zerox-releases");
+      const { checkRelease, prepareInstaller } = require("./zerox-releases");
+      function isUpdateRequestFromApp(event) {
+        return mainWindow && event.sender === mainWindow.webContents &&
+          event.senderFrame === mainWindow.webContents.mainFrame;
+      }
       ipcMain.handle("zerox:check-release", (event, force) => {
-        if (!mainWindow || event.sender !== mainWindow.webContents || event.senderFrame !== mainWindow.webContents.mainFrame) {
-          throw new Error("No autorizado");
-        }
+        if (!isUpdateRequestFromApp(event)) throw new Error("No autorizado");
         return checkRelease(app.getVersion(), force === true);
+      });
+      let updateRunning = false;
+      ipcMain.handle("zerox:install-update", async (event, version) => {
+        if (!isUpdateRequestFromApp(event)) throw new Error("No autorizado");
+        if (updateRunning) return { ok: false, message: "Ya hay una actualización en curso." };
+        updateRunning = true;
+        let installer;
+        const report = progress => {
+          if (!event.sender.isDestroyed()) event.sender.send("zerox:update-progress", progress);
+        };
+        try {
+          installer = await prepareInstaller(app.getVersion(), version, report);
+          report({ phase: "installing" });
+          const child = spawn(installer.filename, ["/S", "--updated"], {
+            cwd: installer.folder, detached: true, stdio: "ignore", windowsHide: true
+          });
+          await new Promise((resolve, reject) => {
+            child.once("spawn", resolve);
+            child.once("error", reject);
+          });
+          child.unref();
+          app.quit();
+          return { ok: true };
+        } catch (error) {
+          if (installer) await fs.promises.rm(installer.folder, { recursive: true, force: true }).catch(() => {});
+          updateRunning = false;
+          log("update", error);
+          return { ok: false, message: "No se pudo descargar o iniciar la actualización. Vuelve a buscar actualizaciones e inténtalo de nuevo." };
+        }
       });
       const ffmpegPath = process.env.XUPER_FFMPEG_PATH || require("ffmpeg-static") || "";
       if (ffmpegPath) process.env.XUPER_FFMPEG_PATH = ffmpegPath;

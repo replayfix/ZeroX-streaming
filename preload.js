@@ -7,6 +7,10 @@ const serviceUrl = servicePort ? "http://127.0.0.1:" + servicePort[1] : null;
 contextBridge.exposeInMainWorld("xuperDesktopInfo", Object.freeze({
   platform: "windows",
   checkRelease: (force = false) => ipcRenderer.invoke("zerox:check-release", force),
+  installUpdate: version => ipcRenderer.invoke("zerox:install-update", version),
+  onUpdateProgress: callback => {
+    ipcRenderer.on("zerox:update-progress", (_event, progress) => callback(progress));
+  },
   serviceUrl,
   canManageSettings: ipcRenderer.sendSync("zerox:local-owner") === true,
   appVersion: "3.1.96",

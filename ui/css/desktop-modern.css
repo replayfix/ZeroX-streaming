@@ -925,3 +925,16 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   overflow-wrap: anywhere;
 }
 #dialog-playsettings .dps-options .dps-btn.is-selected::after { right: 9px; }
+
+.zerox-update-actions { align-items: flex-start; }
+.zerox-install-update { min-width: 0; flex: 1 1 250px; }
+.zerox-install-update progress {
+  display: block;
+  width: 100%;
+  height: 12px;
+  margin: 12px 0;
+  accent-color: var(--zx-lavender);
+}
+.zerox-install-update progress[hidden],
+.zerox-install-update [role=status]:empty { display: none; }
+.zerox-install-update [role=status] { margin: 8px 0 0; font-size: 18px; }
