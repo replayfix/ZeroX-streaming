@@ -935,6 +935,5 @@ html, body, #app, #screen-home, #screen-welcome, #screen-search,
   margin: 12px 0;
   accent-color: var(--zx-lavender);
 }
-.zerox-install-update progress[hidden],
 .zerox-install-update [role=status]:empty { display: none; }
 .zerox-install-update [role=status] { margin: 8px 0 0; font-size: 18px; }

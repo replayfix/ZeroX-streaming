@@ -291,26 +291,31 @@ function showProfileDiagnostic(panel) {
 
 let updateProgress = null;
 
-function showUpdateProgress() {
+function showUpdateProgress(groups = document.querySelectorAll(".zerox-install-update")) {
   const labels = {
     checking: "Comprobando la actualización…",
     downloading: "Descargando actualización…",
     verifying: "Verificando el instalador…",
     installing: "Iniciando la instalación. ZeroX se cerrará…"
   };
-  for (const controls of document.querySelectorAll(".zerox-install-update")) {
+  for (const controls of groups) {
     const button = controls.querySelector("button");
-    const bar = controls.querySelector("progress");
+    let bar = controls.querySelector("progress");
     const status = controls.querySelector("[role=status]");
     const phase = updateProgress?.phase;
     const busy = Boolean(phase && phase !== "error");
     button.disabled = busy;
-    bar.hidden = !busy;
     if (phase === "downloading") {
+      if (!bar) {
+        bar = a("progress");
+        bar.max = 100;
+        bar.setAttribute("aria-label", "Progreso de actualización");
+        status.before(bar);
+      }
       bar.value = updateProgress.percent;
       status.textContent = labels[phase] + " " + updateProgress.percent + "%";
     } else {
-      bar.removeAttribute("value");
+      bar?.remove();
       status.textContent = labels[phase] || updateProgress?.message || "";
     }
   }
@@ -329,12 +334,9 @@ function addUpdateButton(target, release) {
   const controls = a("div", "zerox-install-update");
   const button = a("button", "zerox-profile-button focusable", "Descargar e instalar");
   button.type = "button";
-  const bar = a("progress");
-  bar.max = 100;
-  bar.setAttribute("aria-label", "Progreso de actualización");
   const status = a("p");
   status.setAttribute("role", "status");
-  controls.append(button, bar, status);
+  controls.append(button, status);
   target.appendChild(controls);
   button._activate = async () => {
     if (button.disabled) return;
@@ -349,7 +351,7 @@ function addUpdateButton(target, release) {
     }
     showUpdateProgress();
   };
-  showUpdateProgress();
+  showUpdateProgress([controls]);
 }
 
 let stopProfileReleaseRefresh = () => {};
